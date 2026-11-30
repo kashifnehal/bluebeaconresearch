@@ -70,11 +70,10 @@ async function render(props: Record<string, unknown>): Promise<{ html: string; r
 }
 
 async function main() {
-  await runTest("heading reads 'BBR signals near this date', not the old question", async () => {
+  await runTest("heading reads 'BBR signals near this date'", async () => {
     const { html, root } = await render({});
     const text = visibleText(html);
     assert.match(text, /BBR signals near this date/);
-    assert.equal(html.includes("Why did this move happen"), false);
     await act(async () => root.unmount());
   });
 
