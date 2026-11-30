@@ -40,6 +40,7 @@ import {
 } from "@/lib/chart-markers";
 import { Pagination } from "@/components/ui/Pagination";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ChartAttributionPanel, type AttributionResult } from "@/components/charts/ChartAttributionPanel";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { PageShell } from "@/components/layout/PageShell";
 import { useMyPreferences } from "@/hooks/useMyPreferences";
@@ -58,25 +59,6 @@ const CHART_ATTRIBUTION_HINT_ID = "chart_attribution";
 // the same thing on both sides.
 // BBR working value. No published source.
 const VOLATILITY_THRESHOLD_PCT = 3;
-
-type AttributionResult = {
-  id: string;
-  title: string;
-  eventDate: string;
-  hoursBefore: number;
-  severity: number;
-  // Present + true only on a Phase 2 GDELT-backfill result (see
-  // app/api/signals/attribution/route.ts) — absent on a normal DB-first hit.
-  backfilled?: boolean;
-};
-
-function formatTimeBefore(hoursBefore: number): string {
-  if (hoursBefore < 24) {
-    return `${hoursBefore} hour${hoursBefore === 1 ? "" : "s"} before this move`;
-  }
-  const days = Math.round(hoursBefore / 24);
-  return `${days} day${days === 1 ? "" : "s"} before this move`;
-}
 
 function formatUtcHHMM(iso: string): string {
   const d = new Date(iso);
@@ -380,9 +362,10 @@ export default function WatchlistSymbolPage() {
     logUsageEvent("watchlist_symbol_viewed", { symbol, is_forex: isForex }, "entity");
   }, [symbol, isForex]);
 
-  // #207/#228 chart attribution — "why did this happen" (Phase 1: DB-only, no
-  // external news fallback yet). First-use explanatory copy follows the same
-  // localStorage-seen-once convention as lib/feature-hints.ts's other hints.
+  // Chart-point click attribution, added 2026-09-26 (DB-only; a GDELT backfill
+  // fallback was added 2026-09-28 for a zero-result DB-first miss). First-use
+  // explanatory copy follows the same localStorage-seen-once convention as
+  // lib/feature-hints.ts's other hints.
   const [showAttributionHint, setShowAttributionHint] = useState(false);
   useEffect(() => {
     setShowAttributionHint(!isHintSeen(CHART_ATTRIBUTION_HINT_ID));
@@ -391,6 +374,7 @@ export default function WatchlistSymbolPage() {
   const [attributionResults, setAttributionResults] = useState<AttributionResult[] | null>(null);
   const [attributionLoading, setAttributionLoading] = useState(false);
   const [attributionError, setAttributionError] = useState(false);
+  const [attributionNoRecordBefore, setAttributionNoRecordBefore] = useState<string | null>(null);
 
   async function handleChartPointClick(index: number) {
     if (showAttributionHint) {
@@ -403,13 +387,15 @@ export default function WatchlistSymbolPage() {
     setAttributionPoint(point);
     setAttributionResults(null);
     setAttributionError(false);
+    setAttributionNoRecordBefore(null);
     setAttributionLoading(true);
     try {
       const direction = directionAtIndex(chartData, index);
-      const json = await fetchJsonWithTimeout<{ results?: AttributionResult[] }>(
+      const json = await fetchJsonWithTimeout<{ results?: AttributionResult[]; noRecordBefore?: string }>(
         `/api/signals/attribution?asset=${encodeURIComponent(symbol)}&timestamp=${encodeURIComponent(new Date(point.t).toISOString())}&direction=${direction}`,
       );
       setAttributionResults(json.results ?? []);
+      setAttributionNoRecordBefore(json.noRecordBefore ?? null);
     } catch (err) {
       console.warn("[watchlist-symbol] chart attribution fetch failed:", err);
       setAttributionError(true);
@@ -1033,61 +1019,17 @@ export default function WatchlistSymbolPage() {
           )}
 
           {attributionPoint && (
-            <div className="mt-4 pt-4 border-t border-outline-variant/20">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-label text-[11px] font-bold tracking-widest text-on-surface uppercase">
-                  Why did this move happen?
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setAttributionPoint(null)}
-                  aria-label="Close"
-                  className="text-on-surface-variant hover:text-on-surface min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center"
-                >
-                  <span className="material-symbols-outlined text-base">close</span>
-                </button>
-              </div>
-              {attributionLoading ? (
-                <div className="space-y-2">
-                  <Skeleton className="h-14 w-full rounded-lg" />
-                </div>
-              ) : attributionError ? (
-                <SlowDataNotice
-                  onRetry={() => {
-                    const index = chartData.findIndex((p) => p.t === attributionPoint.t);
-                    if (index >= 0) void handleChartPointClick(index);
-                  }}
-                />
-              ) : attributionResults && attributionResults.length > 0 ? (
-                <div className="space-y-2">
-                  <p className="text-[12px] md:text-[11px] font-mono text-on-surface-variant/80 uppercase tracking-widest">
-                    News from the 7 days before this move, shown by severity — not a claim that any single one caused it.
-                  </p>
-                  {attributionResults.map((r) => (
-                    <a
-                      key={r.id}
-                      href={`/events/${r.id}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-testid={r.backfilled ? "chart-attribution-backfilled" : "chart-attribution-result"}
-                      className="block p-3 rounded-lg bg-black/20 border border-outline-variant/20 hover:border-primary/40 transition-colors"
-                    >
-                      <span className="block text-sm font-bold text-on-surface leading-snug">{r.title}</span>
-                      <span className="block text-[12px] md:text-[11px] font-mono text-on-surface-variant uppercase tracking-widest mt-1">
-                        {formatTimeBefore(r.hoursBefore)} · Severity {r.severity}
-                      </span>
-                    </a>
-                  ))}
-                  <p className="text-[12px] md:text-[11px] font-mono text-on-surface-variant/70 uppercase tracking-widest pt-1">
-                    Time-window observation only — not a claim that this event caused the move.
-                  </p>
-                </div>
-              ) : (
-                <p className="text-[12px] md:text-[11px] font-mono text-on-surface-variant/60 uppercase tracking-widest">
-                  No clearly related event found in BBR&apos;s tracked history for this window.
-                </p>
-              )}
-            </div>
+            <ChartAttributionPanel
+              loading={attributionLoading}
+              error={attributionError}
+              results={attributionResults}
+              noRecordBefore={attributionNoRecordBefore}
+              onClose={() => setAttributionPoint(null)}
+              onRetry={() => {
+                const index = chartData.findIndex((p) => p.t === attributionPoint.t);
+                if (index >= 0) void handleChartPointClick(index);
+              }}
+            />
           )}
         </div>
         )}

@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getRouteSupabaseClients } from "@/lib/supabase-server";
+import { getRouteSupabaseClients, type RouteSupabaseClients } from "@/lib/supabase-server";
 import { rateLimitOrPass } from "@/lib/ratelimit";
-import type { CommodityImpact, Direction, Region } from "@blue-beacon-research/shared";
+import { withTimeoutOrFallback } from "@/lib/with-timeout";
+import type { CommodityImpact, Direction } from "@blue-beacon-research/shared";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -9,16 +10,16 @@ export const revalidate = 0;
 // BBR working value. No published source.
 const WINDOW_DAYS = 7;
 const CANDIDATE_LIMIT = 100;
-// Up to 10 dated candidates, not "the" explanation — copy never implies any one
-// item is more likely the cause, so the qualifying floor below is a relevance
-// filter, not a "best guess" cutoff.
-const RESULT_LIMIT = 10;
+// Panel shows at most 2 results — a direct-asset match, closest in time
+// first, not "the" explanation for the move.
+const RESULT_LIMIT = 2;
 
-// Scoring weights (unchanged from the original #207/#228 build): direct asset
-// match (3), direction match (2), recency within the 7-day window (linear
-// decay, 2), severity (1). Used only to rank/order candidates now — the
-// qualifying floor is "same asset OR same region" (see assetRegions below),
-// not a minimum score.
+// Measured 2026-11-24: the event_date of BBR's first-ever stored signal.
+// Used only when the live earliest-signal query times out or finds nothing.
+const FIRST_SIGNAL_RECORD_ISO = "2026-08-10T10:20:50Z";
+// BBR working value. No published source.
+const EARLIEST_SIGNAL_QUERY_TIMEOUT_MS = 2000;
+
 type BackfillResult = {
   id: string;
   title: string;
@@ -28,8 +29,8 @@ type BackfillResult = {
   backfilled: true;
 };
 
-// Phase 2 (#207/#228) — only called when the DB-first query below finds
-// nothing. Queries GDELT's own historical archive for this asset/window and
+// Phase 2 (added 2026-09-28) — only called when the DB-first query below
+// finds nothing. Queries GDELT's own historical archive for this asset/window and
 // classifies the top candidates through apps/backend, writing through the
 // normal raw_events -> materiality gate -> signals path so a future click on
 // the same point hits the DB-first path instead. See
@@ -63,7 +64,6 @@ type SignalRow = {
   severity: number;
   event_date: string | null;
   created_at: string;
-  region: Region | null;
   commodity_impacts: CommodityImpact[] | null;
   currency_pair_impacts: CommodityImpact[] | null;
 };
@@ -74,7 +74,52 @@ function findImpact(row: SignalRow, asset: string): CommodityImpact | null {
   return (row.currency_pair_impacts ?? []).find((i) => i.asset === asset) ?? null;
 }
 
-export async function GET(req: NextRequest) {
+// Two results are near-duplicates when their titles are equal after
+// lower-casing, removing punctuation and comparing the first 50 characters.
+function titleDedupeKey(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, "")
+    .slice(0, 50);
+}
+
+function dedupeByTitle<T extends { title: string }>(items: T[]): T[] {
+  const seen = new Set<string>();
+  const result: T[] = [];
+  for (const item of items) {
+    const key = titleDedupeKey(item.title);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(item);
+  }
+  return result;
+}
+
+// Earliest signal BBR has ever stored, read fresh each call (a backfill or
+// retention job can move it). Falls back to the measured constant above if
+// the query is slow or empty.
+async function fetchEarliestSignalIso(
+  supabase: RouteSupabaseClients["supabase"],
+): Promise<string> {
+  const { data } = await supabase
+    .from("signals")
+    .select("event_date, created_at")
+    .order("event_date", { ascending: true })
+    .limit(1);
+  const row = Array.isArray(data) ? (data[0] as Partial<SignalRow> | undefined) : undefined;
+  return row?.event_date ?? row?.created_at ?? FIRST_SIGNAL_RECORD_ISO;
+}
+
+type AttributionRouteDeps = {
+  getRouteSupabaseClients: () => Promise<RouteSupabaseClients | null>;
+  // Test-only override so a hung earliest-signal query doesn't make a test
+  // wait out the real 2s timeout. Real traffic never passes this.
+  earliestSignalTimeoutMs?: number;
+};
+
+const defaultDeps: AttributionRouteDeps = { getRouteSupabaseClients };
+
+export async function handleAttribution(req: NextRequest, deps: AttributionRouteDeps = defaultDeps) {
   try {
     const ip =
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
@@ -106,7 +151,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "direction must be up, down, or volatile" }, { status: 400 });
     }
 
-    const clients = await getRouteSupabaseClients({ verify: "claims" });
+    const clients = await deps.getRouteSupabaseClients();
     if (!clients) return NextResponse.json({ results: [] });
     const { supabase, user } = clients;
     if (!user && process.env.NODE_ENV === "production") {
@@ -116,18 +161,25 @@ export async function GET(req: NextRequest) {
     const windowStartIso = new Date(timestampMs - WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();
     const timestampIso = new Date(timestampMs).toISOString();
 
-    // Candidate widening: a real asset match, OR a categorized (broadly
-    // market-relevant) signal even without a direct asset tag — the latter only
-    // qualifies below if it also falls in a region this asset is actually tied
-    // to in this window (see assetRegions), so it doesn't silently pull in
-    // unrelated noise just because event_category is set.
+    const earliestSignalIso = await withTimeoutOrFallback(
+      fetchEarliestSignalIso(supabase),
+      deps.earliestSignalTimeoutMs ?? EARLIEST_SIGNAL_QUERY_TIMEOUT_MS,
+      FIRST_SIGNAL_RECORD_ISO,
+    );
+    if (timestampMs < new Date(earliestSignalIso).getTime()) {
+      return NextResponse.json({ results: [], noRecordBefore: earliestSignalIso });
+    }
+
+    // Direct asset match only — a signal must carry this asset in its
+    // commodity_impacts or currency_pair_impacts to qualify. No same-region
+    // or categorized-signal widening on this route.
     const { data, error } = await supabase
       .from("signals")
-      .select("id, title, severity, event_date, created_at, region, commodity_impacts, currency_pair_impacts")
+      .select("id, title, severity, event_date, created_at, commodity_impacts, currency_pair_impacts")
       .lte("event_date", timestampIso)
       .gte("event_date", windowStartIso)
       .or(
-        `commodity_impacts.cs.[{"asset":"${asset}"}],currency_pair_impacts.cs.[{"asset":"${asset}"}],event_category.not.is.null`,
+        `commodity_impacts.cs.[{"asset":"${asset}"}],currency_pair_impacts.cs.[{"asset":"${asset}"}]`,
       )
       .order("event_date", { ascending: false })
       .limit(CANDIDATE_LIMIT);
@@ -139,39 +191,15 @@ export async function GET(req: NextRequest) {
 
     const rows = (data ?? []) as SignalRow[];
 
-    // An asset like USOIL has no stored "region" of its own — it isn't tied to
-    // one place. So "same region as the clicked instrument" is inferred from
-    // this window: the region(s) where a signal actually carried a direct
-    // impact on this asset. A same-region candidate without a direct asset tag
-    // is then real relevant background, not an arbitrary broadening.
-    const assetRegions = new Set(
-      rows
-        .filter((row) => findImpact(row, asset))
-        .map((row) => row.region)
-        .filter((r): r is Region => Boolean(r)),
-    );
-
-    const scored = rows
+    // Closest in time first; a tie (same hoursBefore) breaks to higher
+    // severity first. No score, no direction/recency/severity weighting.
+    const candidates = rows
       .map((row) => {
         const eventDateIso = row.event_date ?? row.created_at;
         const eventMs = new Date(eventDateIso).getTime();
         const hoursBefore = (timestampMs - eventMs) / 3_600_000;
         if (hoursBefore < 0 || hoursBefore > WINDOW_DAYS * 24) return null;
-
-        const impact = findImpact(row, asset);
-        const assetMatch = Boolean(impact);
-        const regionMatch = Boolean(row.region) && assetRegions.has(row.region as Region);
-        // Relevance floor: same asset OR same region, within the window already
-        // enforced above — no minimum score gate, so a real dated event doesn't
-        // get silently hidden for scoring low on direction/recency/severity.
-        if (!assetMatch && !regionMatch) return null;
-
-        // BBR working value. No published source.
-        const assetScore = assetMatch ? 3 : 0;
-        const directionScore = impact && impact.direction === direction ? 2 : 0;
-        const recencyScore = 2 * (1 - hoursBefore / (WINDOW_DAYS * 24));
-        const severityScore = (row.severity / 10) * 1;
-        const score = assetScore + directionScore + recencyScore + severityScore;
+        if (!findImpact(row, asset)) return null;
 
         return {
           id: row.id,
@@ -179,13 +207,12 @@ export async function GET(req: NextRequest) {
           eventDate: eventDateIso,
           hoursBefore: Math.round(hoursBefore),
           severity: row.severity,
-          score,
         };
       })
       .filter((r): r is NonNullable<typeof r> => r !== null)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, RESULT_LIMIT)
-      .map(({ id, title, eventDate, hoursBefore, severity }) => ({ id, title, eventDate, hoursBefore, severity }));
+      .sort((a, b) => a.hoursBefore - b.hoursBefore || b.severity - a.severity);
+
+    const scored = dedupeByTitle(candidates).slice(0, RESULT_LIMIT);
 
     if (scored.length > 0) {
       return NextResponse.json({ results: scored });
@@ -219,4 +246,8 @@ export async function GET(req: NextRequest) {
     console.error("[signals/attribution] unexpected handler error:", stack);
     return NextResponse.json({ results: [] });
   }
+}
+
+export async function GET(req: NextRequest) {
+  return handleAttribution(req);
 }

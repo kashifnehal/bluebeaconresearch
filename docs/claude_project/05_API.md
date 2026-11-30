@@ -2,6 +2,8 @@
 
 > **📍 Doc status — current as of 2026-09-26** for `/docs`, `sort=relevance`, the `sort=severity` ordering fix, and BFF-reads-Supabase (not a Fastify proxy). `claude/23_TODO.md` is not in this repo.
 >
+> ⚠️ UPDATED 2026-11-30 (TASK W8 Part 1) — `GET /api/signals/attribution` now returns at most 2 results (was 10), direct-asset-match only (no same-region widening), closest-in-time-first with near-duplicate titles collapsed, and a new `noRecordBefore` response for a timestamp before BBR's first-ever stored signal. Frontend panel renamed/extracted to `ChartAttributionPanel.tsx`. Full detail: `docs/brain/05_API.md`.
+
 > ⚠️ NEW 2026-11-17 — new admin-only `GET /v1/admin/db-probe-history`, Redis-only (no DB query), backing a future database-health chart: raw probe history plus a p50/p95/longest-failure-streak summary. Full detail: `docs/brain/05_API.md`.
 >
 > ⚠️ UPDATED 2026-11-09 — `GET /api/signals/:id` records `signal_row` and `stream_rest` on a 200 when `SERVER_TIMING` is `true`. The event page no longer fetches this route from the browser for its main payload. Full detail: `docs/brain/05_API.md`.
@@ -836,16 +838,19 @@ apps/web/app/api/
 │                                page from public.economic_event_values, same auth/caching
 │                                as cot/route.ts, {values:[]} when the table is missing —
 │                                see `docs/brain/05_API.md`
-├── signals/attribution/route.ts → #207/#228 chart attribution (2026-09-26, revised
-│                                2026-09-27): reads Supabase directly. GET
-│                                ?asset&timestamp&direction → up to 10 ranked signals
-│                                (was 3) from the 7-day window before the point,
-│                                qualifying on same-asset-OR-same-region rather than
-│                                a minimum score. Phase 1: DB-only heuristic scoring,
-│                                no external news, no LLM call. 2026-09-28 (Phase 2):
-│                                on a zero-result DB-first lookup, now forwards to
-│                                Fastify `GET /v1/signals/attribution-backfill` (below)
-│                                as Bearer, same pattern as signals/[id]/chat/route.ts.
+├── signals/attribution/route.ts → chart attribution (added 2026-09-26, revised
+│                                2026-09-27, revised again 2026-11-30 TASK W8 Part 1):
+│                                reads Supabase directly. GET ?asset&timestamp&direction
+│                                → up to 2 results (was 10), direct-asset-match only (the
+│                                same-region widening was removed), sorted closest-in-
+│                                time-first with near-duplicate titles collapsed. New:
+│                                a timestamp before BBR's first-ever stored signal
+│                                returns { results: [], noRecordBefore } and skips the
+│                                Phase 2 backfill below. Phase 1: DB-only, no external
+│                                news, no LLM call. 2026-09-28 (Phase 2): on a zero-
+│                                result DB-first lookup (and not a no-record case), still
+│                                forwards to Fastify `GET /v1/signals/attribution-backfill`
+│                                (below) as Bearer, same pattern as signals/[id]/chat/route.ts.
 │                                See `docs/brain/05_API.md`.
 ├── search/assist/route.ts    → Cmd+K assist BFF: POST, Bearer to Fastify `/v1/search/assist`
 ├── events/stream/route.ts    → SSE handler (polls Supabase directly)

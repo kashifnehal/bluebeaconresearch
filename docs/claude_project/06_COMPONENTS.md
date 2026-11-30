@@ -2,6 +2,8 @@
 
 > **📍 Doc status — current as of 2026-11-09** for the event page's server-rendered hero. `claude/23_TODO.md` is not in this repo.
 
+> ⚠️ UPDATED 2026-11-30 (TASK W8 Part 1) — the watchlist symbol page's click-to-attribute chart panel is extracted into its own `ChartAttributionPanel.tsx`, heading changed from "Why did this move happen?" to "BBR signals near this date" (old text removed everywhere in `apps/web`), now caps at 2 rows and shows a dedicated no-record message. Full detail: `docs/brain/06_COMPONENTS.md`, `docs/brain/05_API.md`.
+
 > ⚠️ UPDATED 2026-11-17 (TASK W6 Part 3, `this commit`) — `MarketImpactAssessment`'s method-note sentence (sample size/asset/checkpoint hours) now renders once per signal instead of once per affected asset. Full detail: `docs/brain/06_COMPONENTS.md`, `docs/brain/LIVE_TODO.md`.
 
 > ⚠️ UPDATED 2026-11-09 (`this commit`) — the event page shows the title, summary, clocks, and the earliest outlet in the first HTML. Heavier sections stream after. The outlet is a link only when a URL is stored. Full detail: `docs/brain/06_COMPONENTS.md`, `docs/brain/LIVE_TODO.md`.
