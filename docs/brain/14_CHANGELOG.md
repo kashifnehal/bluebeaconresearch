@@ -10,6 +10,10 @@ This document records historic development milestones, schema evolutions, featur
 
 ## Milestone Evolution & Historical Log
 
+## 2026-12-12 — Economic calendar: USDA WASDE Jan–Mar 2027, NASS Crop Production Annual Summary + Grain Stocks Jan 12 2027, EIA weekly through Jan 27 2027 (TASK BREAKER-CAL Part 2, `apps/backend` + `apps/web`, `this commit`)
+
+- 9 rows read off usda.gov's WASDE page, NASS's January 2027 calendar page and eia.gov's schedule page on 2026-12-12 (Jan 21 is the listed MLK Day Thursday shift). Both JSON copies byte-identical. Events stable-sorted by date. Checked: web tsc/test/build exit 0, backend test exit 0, Playwright 9/9 rows on `/calendar`.
+
 ## 2026-12-12 — Anthropic credit-balance breaker re-checks every 4 hours and logs the pause at most once per 4 hours (TASK BREAKER-CAL Part 1, `apps/backend`, `this commit`)
 
 - `credit-balance-breaker.ts`: `ACCOUNT_LIMIT_RECHECK_MS` = 4 h for the no-date pause (was 30 min), dated-pause cap (was 6 h), probe interval (was 60 min). New `shouldLogPausedDeferral()` / `shouldLogDeferralStop()` gate the paused-state lines in `claude.service.ts` and the six worker "stopping batch" lines for `credit_balance_paused` only. Runbook: restart the Railway workers service after credit is added to resume at once. Checked: backend tsc 0, `npm test` exit 0.

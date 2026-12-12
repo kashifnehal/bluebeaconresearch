@@ -3,6 +3,18 @@
 Status icons: 🔴 blocking · 🟡 ready · ⚪ not started · 🤔 needs founder decision · ✅ done, verified.
 [founder-led] = founder's own action, no engineering needed.
 
+## ✅ TASK BREAKER-CAL Part 2 — economic calendar: January–March 2027 USDA/NASS/EIA rows, `apps/backend` + `apps/web` data, 2026-12-12, `this commit`
+
+- 9 rows added to `apps/backend/src/data/economic-calendar.json` and `apps/web/data/economic-calendar.json` (byte-identical, `cmp` silent), each read off its official page on 2026-12-12 (`lastCheckedAt` 2026-12-12):
+  - USDA WASDE 2027-01-12, 2027-02-10, 2027-03-10, 17:00 UTC (12:00pm ET), confirmed — usda.gov WASDE report page, "2027 WASDE Release Dates (12:00pm ET)". The shorter `usda.gov/oce/commodity/wasde` URL returned 403 to automated fetch, so the existing long URL is kept.
+  - USDA Crop Production Annual Summary and USDA Grain Stocks 2027-01-12, 17:00 UTC (12:00 PM ET), confirmed — NASS's own January 2027 reports-by-date calendar page (`nass.usda.gov/Publications/Calendar/reports_by_date.php?view=m&year=2027&month=01`). The 2027 PFEI PDF linked from it downloaded but its text was not read, so it is not cited.
+  - EIA Weekly Petroleum Status Report 2027-01-06, 01-13, 01-27 at 15:30 UTC (tentative, no exception listed) and Thu 2027-01-21 at 17:00 UTC (confirmed; the page's listed Martin Luther King Jr. Day exception for the week ending Jan 15, 2027) — eia.gov schedule page. That page still lists no exception for Dec 23 or Dec 30, 2026, so those rows were left unchanged.
+- Events are now in strict date order (stable sort; this moved only the Dec 23/30 EIA rows, which an earlier batch had appended after Jan 13). The `/calendar` page sorts on its own, so display order did not change. `_meta.description`, `window` and `sourcedAt` were updated.
+- Not added: IEA, OPEC, RBI, ONS, ABS 2027 rows.
+- Checks: `pnpm --filter web exec tsc --noEmit` exit 0; `pnpm --filter web test` exit 0 (973 ✔, includes the updated `data/economic-calendar.test.ts` with 2 new cases); `next build` exit 0; backend `npm test` exit 0 (844 ✔, includes week-ahead and release-coverage). Playwright run against `next start` (port 3100, `PROJECT_READY=true`, dummy local Supabase values) with a temporary spec that was not committed: 9/9 new rows render on `/calendar` with the expected date, source link and label.
+- Finding: without `PROJECT_READY=true`, the proxy redirects `/calendar` to `/`, so the committed `e2e/public-pages.spec.ts` "/calendar loads clean" check passes against the homepage in a plain local run.
+- Docs: this entry; `08_CURRENT_STATUS.md` and `14_CHANGELOG.md` in both trees; `docs/claude_project/09_BACKLOG.md`. Skipped `05_API`/`04_DATABASE`/`06_COMPONENTS`/`18_AI_ENGINE`/`10_DECISIONS` (data rows only).
+
 ## ✅ TASK BREAKER-CAL Part 1 — Anthropic account-level errors: one live re-check every 4 hours, quiet logs while paused, `apps/backend`, 2026-12-12, `this commit`
 
 - Fact (read 2026-12-12): since 2026-12-04 00:20 UTC every live classify call failed with HTTP 400 "Your credit balance is too low to access the Anthropic API" (no regain date). The 30-minute no-date pause meant one failed live call plus a burst of `deferred=true` / `stopping batch for this cycle` lines every 30-minute cycle.

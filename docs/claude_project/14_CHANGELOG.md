@@ -8,6 +8,10 @@
 
 ---
 
+## 2026-12-12 — Economic calendar gains USDA, NASS and EIA dates for January–March 2027 (TASK BREAKER-CAL Part 2, `apps/backend` + `apps/web`, `this commit`)
+
+Each date was read off the official page that day. Full detail: `docs/brain/LIVE_TODO.md`.
+
 ## 2026-12-12 — Anthropic credit-balance pause now re-checks every 4 hours and logs at most once per 4 hours (TASK BREAKER-CAL Part 1, `apps/backend`, `this commit`)
 
 Founder choice (2026-12-12), not a researched value. Restarting the Railway workers service after credit is added resumes classification at once. Full detail: `docs/brain/LIVE_TODO.md`.

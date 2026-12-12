@@ -71,8 +71,9 @@ runTest("the EIA weekly report extends through the next-60-day window with the e
   }
 });
 
-runTest("every EIA date is a Wednesday, except the two eia.gov-documented holiday shifts to Thursday", () => {
-  const knownThursdayShifts = new Set(["2026-10-15", "2026-11-12"]);
+runTest("every EIA date is a Wednesday, except the eia.gov-documented holiday shifts to Thursday", () => {
+  // 2027-01-21: Martin Luther King Jr. Day exception, read on eia.gov 2026-12-12.
+  const knownThursdayShifts = new Set(["2026-10-15", "2026-11-12", "2027-01-21"]);
   for (const e of eiaEvents) {
     const weekday = utcWeekday(e.date);
     if (knownThursdayShifts.has(e.date)) {
@@ -96,7 +97,7 @@ runTest("every EIA row carries the required visible credit line, and only EIA ro
 runTest("USDA WASDE and Crop Production land on Nov 10 and Dec 10, 2026, per NASS's own PFEI schedule", () => {
   const wasde = events.filter((e) => e.event.startsWith("USDA WASDE")).map((e) => e.date).sort();
   const cropProd = events.filter((e) => e.event === "USDA Crop Production").map((e) => e.date).sort();
-  assert.deepEqual(wasde, ["2026-10-09", "2026-11-10", "2026-12-10"]);
+  assert.deepEqual(wasde, ["2026-10-09", "2026-11-10", "2026-12-10", "2027-01-12", "2027-02-10", "2027-03-10"]);
   assert.deepEqual(cropProd, ["2026-10-09", "2026-11-10", "2026-12-10"]);
   // Real calendar weekdays (not assumed to fall on any one weekday) — the
   // NASS PDF gives day-of-month only, these are what that resolves to.
@@ -106,7 +107,38 @@ runTest("USDA WASDE and Crop Production land on Nov 10 and Dec 10, 2026, per NAS
 
 runTest("no USDA Grain Stocks entry was invented for Nov/Dec 2026 — NASS's own schedule has none in that window", () => {
   const grainStocks = events.filter((e) => e.event.startsWith("USDA Grain Stocks"));
-  assert.deepEqual(grainStocks.map((e) => e.date), ["2026-09-30"]);
+  // 2027-01-12 read off NASS's January 2027 calendar page on 2026-12-12.
+  assert.deepEqual(grainStocks.map((e) => e.date), ["2026-09-30", "2027-01-12"]);
+});
+
+runTest("rows added 2026-12-12: exact dates, UTC times and statuses read off each official page", () => {
+  const byId = new Map(events.map((e) => [e.id, e]));
+  const expect: Array<[string, string, string, string]> = [
+    ["usda-wasde-2027-01-12", "2027-01-12", "17:00", "confirmed"],
+    ["usda-wasde-2027-02-10", "2027-02-10", "17:00", "confirmed"],
+    ["usda-wasde-2027-03-10", "2027-03-10", "17:00", "confirmed"],
+    ["usda-crop-production-annual-2027-01-12", "2027-01-12", "17:00", "confirmed"],
+    ["usda-grain-stocks-2027-01-12", "2027-01-12", "17:00", "confirmed"],
+    ["eia-petroleum-2027-01-06", "2027-01-06", "15:30", "tentative"],
+    ["eia-petroleum-2027-01-13", "2027-01-13", "15:30", "tentative"],
+    ["eia-petroleum-2027-01-21", "2027-01-21", "17:00", "confirmed"],
+    ["eia-petroleum-2027-01-27", "2027-01-27", "15:30", "tentative"],
+  ];
+  for (const [id, date, time, status] of expect) {
+    const e = byId.get(id);
+    assert.ok(e, `missing ${id}`);
+    assert.equal(e.date, date, id);
+    assert.equal(e.time, time, id);
+    assert.equal(e.scheduleStatus, status, id);
+    assert.equal(e.lastCheckedAt, "2026-12-12", id);
+  }
+  assert.equal(utcWeekday("2027-01-21"), "Thu");
+  assert.equal(utcWeekday("2027-01-12"), "Tue");
+});
+
+runTest("events stay in date order", () => {
+  const dates = events.map((e) => e.date);
+  assert.deepEqual(dates, [...dates].sort());
 });
 
 runTest("every event has a real source URL and label — nothing invented with a placeholder", () => {
