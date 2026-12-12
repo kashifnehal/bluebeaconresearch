@@ -8,6 +8,10 @@
 
 ---
 
+## 2026-12-12 — Anthropic credit-balance pause now re-checks every 4 hours and logs at most once per 4 hours (TASK BREAKER-CAL Part 1, `apps/backend`, `this commit`)
+
+Founder choice (2026-12-12), not a researched value. Restarting the Railway workers service after credit is added resumes classification at once. Full detail: `docs/brain/LIVE_TODO.md`.
+
 ## 2026-11-24 — Sunday's gate-drift report now retries once on a database timeout (TASK HEALTH-2 Part 3, `apps/backend`, `this commit`)
 
 A weekly internal report job was timing out every few weeks, always on a Sunday at the same hour — an audit found at least 7 other scheduled jobs that can also run in that same few-minute window on the small production database, a plausible but unproven cause. No index or schedule change made (out of scope this task). The report's three database reads now retry once, 5 minutes later, specifically for a statement-timeout error (never for other error types); if the timeout persists it skips the report for that week, exactly as any failure already does today. Full technical record, including the full cron-schedule audit table: `docs/brain/14_CHANGELOG.md`.

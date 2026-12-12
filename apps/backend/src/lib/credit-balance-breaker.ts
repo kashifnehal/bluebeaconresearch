@@ -18,8 +18,19 @@
 // a re-check window so a limit raised ahead of its stated date is still
 // noticed, rather than waiting out the full remaining duration blind.
 
-let pauseMs = 30 * 60 * 1000; // fallback when no "regain access" date is found — arbitrary choice, not researched.
-let recheckMs = 6 * 60 * 60 * 1000; // cap on a dated pause before one live call is let through again — arbitrary choice, not researched.
+// 2026-12-12: since 2026-12-04 every live call failed with "Your credit balance
+// is too low" (no regain date). The old 30-minute no-date pause meant one
+// failed live call and a burst of log lines every 30 minutes. The founder
+// chose (2026-12-12) to re-check the live API at most once every 4 hours while
+// the account cannot be used, and to log the pause at most once every 4 hours.
+// 4 hours is the founder's choice, not a researched value. It is used for the
+// no-date pause, the cap on a dated pause, and the probe interval. A dated
+// "regain access on X" error still pauses only until X when X is sooner.
+// The breaker lives in process memory: restarting the workers service clears it.
+export const ACCOUNT_LIMIT_RECHECK_MS = 4 * 60 * 60 * 1000;
+
+let pauseMs = ACCOUNT_LIMIT_RECHECK_MS; // pause when no "regain access" date is found.
+let recheckMs = ACCOUNT_LIMIT_RECHECK_MS; // cap on a dated pause before one live call is let through again.
 let breakerOpenUntil: number | null = null;
 
 // TASK NQW3-FILTER1 Part 10 (2026-11-24) — the breaker's existing recheckMs
@@ -31,10 +42,13 @@ let breakerOpenUntil: number | null = null;
 // adds an explicit, cheap probe path: while paused, at most one
 // classifyEvent() call per PROBE_INTERVAL_MS is allowed through as a
 // deliberate probe (gated by canAttemptProbe()/recordProbeAttempt() below),
-// independent of the recheckMs/dated-pause window. 60 minutes is a working
-// choice for this task, not a researched value — no outside source sets it.
-let probeIntervalMs = 60 * 60 * 1000;
+// independent of the recheckMs/dated-pause window. The interval was 60
+// minutes until 2026-12-12; it is now ACCOUNT_LIMIT_RECHECK_MS (see above).
+let probeIntervalMs = ACCOUNT_LIMIT_RECHECK_MS;
 let lastProbeAttemptAt: number | null = null;
+// When the last paused-state log line was allowed (shouldLogPausedDeferral).
+// null means none since the breaker last opened.
+let lastPausedLogAt: number | null = null;
 
 export function setCreditBalanceBreakerPauseMsForTests(ms: number): void {
   pauseMs = ms;
@@ -50,10 +64,11 @@ export function setCreditBalanceBreakerProbeIntervalMsForTests(ms: number): void
 
 export function resetCreditBalanceBreakerForTests(): void {
   breakerOpenUntil = null;
-  pauseMs = 30 * 60 * 1000;
-  recheckMs = 6 * 60 * 60 * 1000;
-  probeIntervalMs = 60 * 60 * 1000;
+  pauseMs = ACCOUNT_LIMIT_RECHECK_MS;
+  recheckMs = ACCOUNT_LIMIT_RECHECK_MS;
+  probeIntervalMs = ACCOUNT_LIMIT_RECHECK_MS;
   lastProbeAttemptAt = null;
+  lastPausedLogAt = null;
 }
 
 export function isCreditBalanceBreakerOpen(now: number = Date.now()): boolean {
@@ -105,6 +120,7 @@ export function openCreditBalanceBreaker(
   // seconds after the first failure would itself be let through as a
   // "probe" instead of being deferred like every other call in between.
   lastProbeAttemptAt = now;
+  if (!alreadyOpen) lastPausedLogAt = null;
   return !alreadyOpen;
 }
 
@@ -124,6 +140,7 @@ export function closeCreditBalanceBreakerIfExpired(now: number = Date.now()): bo
   if (now < breakerOpenUntil) return false;
   breakerOpenUntil = null;
   lastProbeAttemptAt = null;
+  lastPausedLogAt = null;
   return true;
 }
 
@@ -147,4 +164,35 @@ export function recordProbeAttempt(now: number = Date.now()): void {
 export function closeCreditBalanceBreakerAfterProbe(): void {
   breakerOpenUntil = null;
   lastProbeAttemptAt = null;
+  lastPausedLogAt = null;
+}
+
+/**
+ * Gates the console line printed when a call is deferred because the breaker
+ * is open. True the first time it is called after the breaker opens, then at
+ * most once per ACCOUNT_LIMIT_RECHECK_MS while it stays open; the clock resets
+ * when the breaker closes. Each true answer counts as the one allowed line, so
+ * callers must call it only when they are about to print. Returns true when
+ * the breaker is not open (nothing to quiet). Only the log line is gated: the
+ * caller still defers or stops its batch exactly as before.
+ */
+export function shouldLogPausedDeferral(now: number = Date.now()): boolean {
+  if (!isCreditBalanceBreakerOpen(now)) return true;
+  if (lastPausedLogAt !== null && now - lastPausedLogAt < ACCOUNT_LIMIT_RECHECK_MS) return false;
+  lastPausedLogAt = now;
+  return true;
+}
+
+/**
+ * For the collectors' "classifyEvent deferred ... stopping batch for this
+ * cycle" line: credit_balance_paused goes through shouldLogPausedDeferral();
+ * every other reason (for example the daily budget, budget_closed) logs every
+ * time, as before.
+ */
+export function shouldLogDeferralStop(
+  deferReason: string | undefined,
+  now: number = Date.now(),
+): boolean {
+  if (deferReason !== "credit_balance_paused") return true;
+  return shouldLogPausedDeferral(now);
 }

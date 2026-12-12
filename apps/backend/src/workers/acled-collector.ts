@@ -7,6 +7,7 @@ import { dispatchAlertsForSignal } from "./alert-dispatcher.js";
 import { recordServiceHealth } from "../lib/service-health.js";
 import { hasSimilarRecentSignal } from "../lib/novelty-hint.js";
 import { logMaterialityRejection } from "../lib/materiality-gate.js";
+import { shouldLogDeferralStop } from "../lib/credit-balance-breaker.js";
 
 const claude = new ClaudeService();
 
@@ -188,9 +189,11 @@ export async function runAcledCollectorOnce(
       // and request-specific HTTP 400/404/413 skip only this event.
       const decision = decideRawEventClassification(classification);
       if (decision.action === "stop_batch") {
-        console.log(
-          `[ACLED] classifyEvent deferred (reason=${classification.deferReason}) — stopping batch for this cycle`,
-        );
+        if (shouldLogDeferralStop(classification.deferReason)) {
+          console.log(
+            `[ACLED] classifyEvent deferred (reason=${classification.deferReason}) — stopping batch for this cycle`,
+          );
+        }
         break;
       }
       if (decision.action === "skip_event") {

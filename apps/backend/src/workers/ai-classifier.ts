@@ -6,6 +6,7 @@ import { getSupabaseAdmin } from "../clients/supabase.js";
 import { QUEUE_NAMES, buildQueues } from "../queues.js";
 import { ClaudeService, shouldStopBatch } from "../services/claude.service.js";
 import { publishNewSignal } from "../workers/pubsub.js";
+import { shouldLogDeferralStop } from "../lib/credit-balance-breaker.js";
 
 const classificationSchema = z.object({
   severity: z.number().int().min(1).max(10),
@@ -88,9 +89,11 @@ export function startAiClassifierWorker() {
       // materiality_checked_at.
       if (result.deferred) {
         if (shouldStopBatch(result.deferReason, result.deferHttpStatus)) {
-          console.log(
-            `[CLASSIFIER] classifyEvent deferred (reason=${result.deferReason}) — stopping batch for this cycle`,
-          );
+          if (shouldLogDeferralStop(result.deferReason)) {
+            console.log(
+              `[CLASSIFIER] classifyEvent deferred (reason=${result.deferReason}) — stopping batch for this cycle`,
+            );
+          }
           return { deferred: true, stopped: true };
         }
         console.log(

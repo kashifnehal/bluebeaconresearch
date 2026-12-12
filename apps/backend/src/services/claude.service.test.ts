@@ -1926,10 +1926,58 @@ async function main() {
   );
 
   await runTest(
+  "classifyEvent circuit breaker (2026-12-12): while paused, the deferred=true line prints once, every call still defers and stops the batch",
+  async () => {
+    resetCreditBalanceBreakerForTests();
+    const originalLog = console.log;
+    const lines: string[] = [];
+    console.log = (...args: unknown[]) => {
+      lines.push(args.map(String).join(" "));
+    };
+    try {
+      let callCount = 0;
+      const breakerService = new ClaudeService();
+      (breakerService as unknown as { client: unknown }).client = {
+        messages: {
+          create: async () => {
+            callCount += 1;
+            const err: any = new Error("Your credit balance is too low to access the Anthropic API.");
+            err.status = 400;
+            throw err;
+          },
+        },
+      };
+      const event = {
+        title: "War erupts as crude pipeline explosion halts oil exports",
+        summary: "Escalating conflict disrupts Red Sea crude shipments.",
+        event_type: "news",
+        country: "SA",
+        event_date: new Date().toISOString(),
+      };
+      await breakerService.classifyEvent(event); // live call fails, opens the breaker
+      for (let i = 0; i < 5; i++) {
+        const r = await breakerService.classifyEvent(event);
+        assert.strictEqual(r.deferReason, "credit_balance_paused");
+        assert.strictEqual(shouldStopBatch(r.deferReason, r.deferHttpStatus), true);
+      }
+      assert.strictEqual(callCount, 1, "only the first call reached the live API");
+      const pausedLines = lines.filter(
+        (l) => l.includes("reason=credit_balance_paused") && l.includes("deferred=true") && !l.includes("probe_failed"),
+      );
+      // One line from the failed live call itself (not gated), then one paused-state line for the five deferrals.
+      assert.strictEqual(pausedLines.length, 2, `expected 2 lines, got ${pausedLines.length}`);
+    } finally {
+      console.log = originalLog;
+      resetCreditBalanceBreakerForTests();
+    }
+  },
+  );
+
+  await runTest(
   "classifyEvent circuit breaker: a dated usage-limit message re-checks on a fixed cap, not the full remaining duration",
   async () => {
     resetCreditBalanceBreakerForTests();
-    // The real cap is 6 hours; shortened here so the test doesn't sleep for
+    // The real cap is 4 hours (since 2026-12-12); shortened here so the test doesn't sleep for
     // hours. The error's own "regain access on" date is set far beyond this
     // window (17 days out) to prove the breaker re-checks on the (test-
     // shortened) cap, not the much longer real remaining duration.
@@ -1983,7 +2031,7 @@ async function main() {
   );
 
   await runTest(
-  "TASK NQW3-FILTER1 Part 10: paused state makes no live call inside the 60-minute probe interval, even on a dated multi-week pause",
+  "TASK NQW3-FILTER1 Part 10: paused state makes no live call inside the probe interval (4 hours since 2026-12-12), even on a dated multi-week pause",
   async () => {
     resetCreditBalanceBreakerForTests();
     setCreditBalanceBreakerProbeIntervalMsForTests(50);

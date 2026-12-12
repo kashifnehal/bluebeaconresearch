@@ -12,6 +12,7 @@ import { dispatchAlertsForSignal } from "./alert-dispatcher.js";
 import { generateSignalAnalysis } from "./signal-generator.js";
 import { findSimilarRecentSignal } from "../lib/novelty-hint.js";
 import { logMaterialityRejection } from "../lib/materiality-gate.js";
+import { shouldLogDeferralStop } from "../lib/credit-balance-breaker.js";
 
 const claude = new ClaudeService();
 
@@ -235,9 +236,11 @@ export async function reconcileOrphanedRawEventsOnce() {
       // = 36 and this file's existing every-30-min cron (36h / 0.5h = 72 ticks).
       const decision = decideRawEventClassification(classification);
       if (decision.action === "stop_batch") {
-        console.log(
-          `[Reconciliation] classifyEvent deferred (reason=${classification.deferReason}) — stopping batch for this cycle`,
-        );
+        if (shouldLogDeferralStop(classification.deferReason)) {
+          console.log(
+            `[Reconciliation] classifyEvent deferred (reason=${classification.deferReason}) — stopping batch for this cycle`,
+          );
+        }
         break;
       }
       if (decision.action === "skip_event") {

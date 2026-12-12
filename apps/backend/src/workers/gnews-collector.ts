@@ -20,6 +20,7 @@ import { articleExternalId, canonicalUrl } from "../lib/external-id.js";
 import { collectRelevanceDrop, recordDrops, type DropRecord } from "./drop-sample-store.js";
 import { isWithinIntakeWindow } from "../lib/article-age.js";
 import { T2_GNEWS_QUERIES } from "../lib/t2-terms.js";
+import { shouldLogDeferralStop } from "../lib/credit-balance-breaker.js";
 
 const claude = new ClaudeService();
 
@@ -368,9 +369,11 @@ export async function runGnewsCollectorOnce() {
       // shouldStopBatch decides stop-the-batch vs skip-this-event.
       if (classification.deferred) {
         if (shouldStopBatch(classification.deferReason, classification.deferHttpStatus)) {
-          console.log(
-            `[GNews] classifyEvent deferred (reason=${classification.deferReason}) — stopping batch for this cycle`,
-          );
+          if (shouldLogDeferralStop(classification.deferReason)) {
+            console.log(
+              `[GNews] classifyEvent deferred (reason=${classification.deferReason}) — stopping batch for this cycle`,
+            );
+          }
           break;
         }
         console.log(

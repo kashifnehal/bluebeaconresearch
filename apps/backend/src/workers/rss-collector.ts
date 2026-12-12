@@ -29,6 +29,7 @@ import { findSimilarRecentSignal } from "../lib/novelty-hint.js";
 import { logMaterialityRejection } from "../lib/materiality-gate.js";
 import { detectHeadlinePlacement } from "../lib/headline-placement.js";
 import { articleExternalId, canonicalUrl } from "../lib/external-id.js";
+import { shouldLogDeferralStop } from "../lib/credit-balance-breaker.js";
 
 const claude = new ClaudeService();
 
@@ -526,9 +527,11 @@ export async function runRssCollectorOnce() {
       // shouldStopBatch decides stop-the-batch vs skip-this-event.
       if (classification.deferred) {
         if (shouldStopBatch(classification.deferReason, classification.deferHttpStatus)) {
-          console.log(
-            `[RSS] classifyEvent deferred (reason=${classification.deferReason}) — stopping batch for this cycle`,
-          );
+          if (shouldLogDeferralStop(classification.deferReason)) {
+            console.log(
+              `[RSS] classifyEvent deferred (reason=${classification.deferReason}) — stopping batch for this cycle`,
+            );
+          }
           break;
         }
         console.log(

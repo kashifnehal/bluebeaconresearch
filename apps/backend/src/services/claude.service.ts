@@ -27,6 +27,7 @@ import {
   canAttemptProbe,
   recordProbeAttempt,
   closeCreditBalanceBreakerAfterProbe,
+  shouldLogPausedDeferral,
   parseRegainAccessTime,
 } from "../lib/credit-balance-breaker.js";
 import {
@@ -686,9 +687,12 @@ export class ClaudeService {
             `[classify-fallback] reason=credit_balance_paused rawEvent=${rawEvent.id ?? "unknown"} probe=true`,
           );
         } else {
-          console.log(
-            `[classify-fallback] reason=credit_balance_paused rawEvent=${rawEvent.id ?? "unknown"} deferred=true`,
-          );
+          // Quiet while paused: at most one line per ACCOUNT_LIMIT_RECHECK_MS.
+          if (shouldLogPausedDeferral()) {
+            console.log(
+              `[classify-fallback] reason=credit_balance_paused rawEvent=${rawEvent.id ?? "unknown"} deferred=true`,
+            );
+          }
           return this.deferredClassification("credit_balance_paused");
         }
       }
@@ -1625,9 +1629,11 @@ export class ClaudeService {
           Date.now() - callStartedAt,
         );
       } else if (isCreditBalanceBreakerOpen()) {
-        console.log(
-          `[briefing-fallback] reason=credit_balance_paused signalId=${_signal.id ?? "unknown"} deferred=true`,
-        );
+        if (shouldLogPausedDeferral()) {
+          console.log(
+            `[briefing-fallback] reason=credit_balance_paused signalId=${_signal.id ?? "unknown"} deferred=true`,
+          );
+        }
         return "AI intelligence briefing generated via Blue Beacon heuristic analysis engine.";
       }
     }

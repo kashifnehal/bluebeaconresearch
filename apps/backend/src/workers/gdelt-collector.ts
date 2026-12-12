@@ -20,6 +20,7 @@ import { articleExternalId, canonicalUrl } from "../lib/external-id.js";
 import { collectRelevanceDrop, recordDrops, type DropRecord } from "./drop-sample-store.js";
 import { isWithinIntakeWindow } from "../lib/article-age.js";
 import { gdeltDocRequestUrl, T2_GDELT_QUERY_CANDIDATES, T2_GDELT_QUERY_INDEX } from "../lib/t2-terms.js";
+import { shouldLogDeferralStop } from "../lib/credit-balance-breaker.js";
 
 // Re-export for backward compatibility
 export { isRelevantEvent, shouldExclude, HIGH_RELEVANCE_KEYWORDS, EXCLUDE_KEYWORDS, GEOPOLITICAL_KEYWORDS, MARKET_FINANCE_KEYWORDS } from "../lib/relevance-filter.js";
@@ -398,9 +399,11 @@ export async function runGdeltCollectorOnce(now: number = Date.now()) {
       // api_error; json_parse and request-specific 400/404/413 skip only this event.
       if (classification.deferred) {
         if (shouldStopBatch(classification.deferReason, classification.deferHttpStatus)) {
-          console.log(
-            `[GDELT] classifyEvent deferred (reason=${classification.deferReason}) — stopping batch for this cycle`,
-          );
+          if (shouldLogDeferralStop(classification.deferReason)) {
+            console.log(
+              `[GDELT] classifyEvent deferred (reason=${classification.deferReason}) — stopping batch for this cycle`,
+            );
+          }
           break;
         }
         console.log(
