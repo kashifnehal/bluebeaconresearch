@@ -3,6 +3,16 @@
 Status icons: 🔴 blocking · 🟡 ready · ⚪ not started · 🤔 needs founder decision · ✅ done, verified.
 [founder-led] = founder's own action, no engineering needed.
 
+## 🟡 TASK GOLIVE-FIX1 Part 4 — /map hydration error #418 + failing requests: diagnosis only, not reproduced, `apps/web`, 2026-12-12, `this commit`
+
+- Facts given (live, 2026-12-12, 375px, signed in): React error #418 (server/client HTML mismatch) and unspecified 404/400/500 requests on `/map`.
+- Could not reproduce: this worktree has no `.env.local` (none committed, per "never commit secrets"; none copied in from elsewhere without asking first), and `/map` is in the proxy's `PROTECTED` list (`apps/web/proxy.ts`), so it needs a real signed-in session against real Supabase/API_URL values this sandbox doesn't have. `next build && next start` here redirects every page, protected or not, to `/` without those values (confirmed for `/status`/`/accuracy`/`/privacy` in Parts 1-2's browser-proof attempt).
+- Read-only finding: `apps/web/app/(dashboard)/map/page.tsx` lines 862-875 already carry a dated explanation and a deliberate fix for exactly React hydration error #418 on `/map` — TanStack Query's `isLoading` being `false` during SSR and `true` on the client's first paint used to paint different text server vs. client; `awaitingFirstFeed` now treats "no payload yet" as loading on both sides. No `Date.now()`/`Math.random()`/unguarded `typeof window` was found in the page or the components it renders (`CoincidentClusterPopup`, `MapLoadingChip`, `MapSignalPopup`, `LocationList`, `MobileTensionSheet`, `useSignalFeed`) that would produce a second server/client text mismatch.
+- Not changed: no code, since the fact to diagnose (which exact request URLs 404/400/500, and whether #418 is this same known cause reappearing or a different one) could not be confirmed without a real browser session.
+- What this means: either (a) the live site is running a build from before the existing #418 fix landed — check the deployed commit SHA against when `awaitingFirstFeed` was added, or (b) a different mismatch source is firing live that this read did not find.
+- Manual steps for a session with real credentials: `pnpm --filter web build && pnpm --filter web start` (or use the real deployed URL), sign in, open DevTools Network + Console, navigate to `/map` at 375px width, and record: every non-2xx request's exact URL + status, and the full React error text in a development build (`pnpm --filter web dev`, not the minified production one) so the real component/line shows instead of error code #418.
+- Docs: this entry only. No route/table/component/prompt changed, so nothing to mirror.
+
 ## ✅ TASK GOLIVE-FIX1 Part 3 — CI actually runs tests and a real build, `.github/workflows/ci.yml`, 2026-12-12, `this commit`
 
 - Fact (read 2026-12-12): `ci.yml` ran only `pnpm install --frozen-lockfile` and `pnpm type-check` — no test or build step, so a broken test or a build-only error (e.g. the TS2749 backend build break, commit `244dd75`, that skipped every Railway deploy) would not have failed CI.
