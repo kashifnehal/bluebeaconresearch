@@ -118,10 +118,22 @@ export function evaluateIntelligenceFeedHealth(
  * `budgetClosed` is today's `pipeline:last_run.budgetClosed` flag. When true the
  * check stays Operational and uses the same count line as a healthy open cap
  * (2026-10-16). A closed cap does not create a signal from a keyword guess.
+ *
+ * `latestAnthropicStatus` is the newest `service_health_events` row for
+ * service 'anthropic' (or null if none exists). TASK GOLIVE-FIX1 Part 2a,
+ * 2026-12-12: the claudeCount-only rule below reads Operational as long as
+ * ANY signal in the 6 h window happened to classify via Claude before the
+ * credit-balance circuit breaker (apps/backend/src/lib/anthropic-budget.ts)
+ * last closed — which it does, briefly, between pause/retry cycles — even
+ * while classification has been failing most of that window. A rate_limited
+ * or error row for the most recent call overrides that to Degraded. No new
+ * staleness cutoff is introduced: this reads only the single newest row, not
+ * an age window.
  */
 export function evaluateClassifierHealth(
   rows: Array<{ classification_method: string | null }> | null,
   budgetClosed = false,
+  latestAnthropicStatus: "ok" | "error" | "rate_limited" | "rejected" | "degraded" | null = null,
 ): SystemCheck {
   const name = "Classifier";
   const unknownDetail =
@@ -134,6 +146,14 @@ export function evaluateClassifierHealth(
 
   if (budgetClosed) return { name, status: "Operational", detail };
   if (rows === null) return { name, status: "Unknown", detail: unknownDetail };
+
+  if (latestAnthropicStatus === "rate_limited" || latestAnthropicStatus === "error") {
+    return {
+      name,
+      status: "Degraded",
+      detail: `Claude classification calls are currently ${latestAnthropicStatus === "rate_limited" ? "rate-limited" : "erroring"} (${detail})`,
+    };
+  }
 
   if (rows.length === 0 || claudeCount > 0) return { name, status: "Operational", detail };
   return { name, status: "Degraded", detail };
@@ -365,12 +385,36 @@ async function checkClassifier(budgetClosed: boolean): Promise<SystemCheck> {
     // 6-hour lookback is a GAP-grade display choice (keeps the detail text's
     // sample size readable) — not a sourced health boundary.
     const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
-    const { data, error } = await withTimeout(
-      supabase.from("signals").select("classification_method").gte("created_at", sixHoursAgo),
-      CHECK_TIMEOUT_MS,
-    );
+    const [{ data, error }, anthropicResult] = await Promise.all([
+      withTimeout(
+        supabase.from("signals").select("classification_method").gte("created_at", sixHoursAgo),
+        CHECK_TIMEOUT_MS,
+      ),
+      withTimeout(
+        supabase
+          .from("service_health_events")
+          .select("status")
+          .eq("service", "anthropic")
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        CHECK_TIMEOUT_MS,
+      ),
+    ]);
     if (error) throw new Error("status check query failed");
-    return evaluateClassifierHealth(data as Array<{ classification_method: string | null }>, budgetClosed);
+    const latestAnthropicStatus =
+      (anthropicResult.data?.status as
+        | "ok"
+        | "error"
+        | "rate_limited"
+        | "rejected"
+        | "degraded"
+        | undefined) ?? null;
+    return evaluateClassifierHealth(
+      data as Array<{ classification_method: string | null }>,
+      budgetClosed,
+      latestAnthropicStatus,
+    );
   }, giveUp());
 }
 

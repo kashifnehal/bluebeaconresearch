@@ -17,6 +17,35 @@ function statusColor(status: CheckStatus) {
   return "#8a8a8a";
 }
 
+// Extracted so the row markup (incl. the public-facing "Analysis" label on
+// the Classifier check) is testable without mocking the Supabase/Redis reads
+// getSystemChecks() runs — the parent async Server Component is not.
+export function StatusSystemList({ systems }: { systems: { name: string; status: CheckStatus }[] }) {
+  return (
+    <div className="divide-y divide-[#2a2a2a] border border-[var(--border)] bg-[var(--bg-primary)] rounded-lg">
+      {systems.map((sys) => (
+        <div key={sys.name} className="p-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between hover:bg-[#1a1a1a] transition-colors">
+          <div>
+            <h3 className="font-bold text-sm text-[#e5e2e1]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              {publicStatusName(sys.name)}
+            </h3>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: statusColor(sys.status) }} />
+            <span
+              className="text-xs font-bold uppercase tracking-wider font-mono"
+              style={{ color: statusColor(sys.status) }}
+            >
+              {sys.status}
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default async function StatusPage() {
   const currentTime = new Date().toUTCString();
   const systems = await getSystemChecks();
@@ -64,27 +93,7 @@ export default async function StatusPage() {
             Subsystem Operational Metrics
           </h2>
 
-          <div className="divide-y divide-[#2a2a2a] border border-[var(--border)] bg-[var(--bg-primary)] rounded-lg">
-            {systems.map((sys) => (
-              <div key={sys.name} className="p-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between hover:bg-[#1a1a1a] transition-colors">
-                <div>
-                  <h3 className="font-bold text-sm text-[#e5e2e1]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                    {publicStatusName(sys.name)}
-                  </h3>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: statusColor(sys.status) }} />
-                  <span
-                    className="text-xs font-bold uppercase tracking-wider font-mono"
-                    style={{ color: statusColor(sys.status) }}
-                  >
-                    {sys.status}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+          <StatusSystemList systems={systems} />
         </section>
 
         {/* Timestamp */}

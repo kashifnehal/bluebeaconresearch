@@ -209,15 +209,6 @@ export function TopBar() {
                 >
                   {user?.name || "Account"}
                 </div>
-                <div
-                  style={{
-                    fontSize: "11px",
-                    fontFamily: "'JetBrains Mono', monospace",
-                    color: "var(--text-muted)",
-                  }}
-                >
-                  v2.4.0-STABLE
-                </div>
               </div>
 
               <button

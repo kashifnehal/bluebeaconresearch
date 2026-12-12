@@ -2,6 +2,8 @@
 
 > **📍 Doc status — live numbered-ticket queue as of 2026-11-17.** Per-commit evidence: `docs/brain/LIVE_TODO.md`. `claude/23_TODO.md` is not in this repo.
 
+> ⚠️ UPDATED 2026-12-12 — `/status` Analysis row now shows Degraded when the newest anthropic health row is rate_limited/error (not just a 6 h Claude-row count); fake "v2.4.0-STABLE" version label removed; `/privacy` and `/accuracy` wording fixes, on `apps/web` (`this commit`). No prior numbered backlog line. Full detail: `docs/brain/LIVE_TODO.md`.
+
 > ⚠️ UPDATED 2026-12-12 — Event page: removed internal classifier text, "Predicted"→"Assessed", "Full Analyst Briefing"→"Full Briefing", chat-panel false server-error root-caused and fixed, on `apps/web` (`this commit`). No prior numbered backlog line. Full detail: `docs/brain/LIVE_TODO.md`.
 
 > ⚠️ UPDATED 2026-12-12 — EIA weekly job: short error text on upsert failure (`this commit`). No prior numbered backlog line. The same pattern remains in the COT collector (report only). Full detail: `docs/brain/LIVE_TODO.md`.

@@ -10,6 +10,10 @@ This document records historic development milestones, schema evolutions, featur
 
 ## Milestone Evolution & Historical Log
 
+## 2026-12-12 — Honest /status Analysis row, fake version label removed, /privacy + /accuracy wording (TASK GOLIVE-FIX1 Part 2, `apps/web`, `this commit`)
+
+- `/status` "Analysis" row now reads Degraded when the newest anthropic service-health row is rate_limited/error, overriding the 6 h Claude-row count that could still read Operational during the credit-balance breaker's brief retry windows. Removed the invented "v2.4.0-STABLE" TopBar label. `/privacy` and `/accuracy` (title + chip, now "Method") wording fixes. See `LIVE_TODO.md` for detail.
+
 ## 2026-12-12 — Event page copy/privacy fixes + chat-panel false server-error root-caused and fixed (TASK GOLIVE-FIX1 Part 1, `apps/web`, `this commit`)
 
 - Removed the internal media-impact caveat text from both signals API responses and the event hero; "Predicted"→"Assessed"; "Full Analyst Briefing"→"Full Briefing". Root-caused "Ask about this signal" showing a false server-problem message on load to a concurrent-token-refresh race in `createClient()` (`lib/supabase-server.ts`), the one caller TASK HEALTH-3 Part 1's dedup fix didn't cover — now fixed the same way. See `LIVE_TODO.md` for detail.

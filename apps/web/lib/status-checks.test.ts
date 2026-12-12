@@ -138,6 +138,36 @@ runTest("Classifier is Unknown when the underlying query errors", () => {
   assert.doesNotMatch(result.detail, /keyword fallback otherwise/);
 });
 
+// TASK GOLIVE-FIX1 Part 2a (2026-12-12): a signal classified via Claude
+// before the credit-balance circuit breaker's most recent open must not
+// read as Operational once the newest anthropic health row shows the
+// account can't currently serve calls.
+runTest("Classifier is Degraded when the newest anthropic row is rate_limited, even with a Claude row in-window", () => {
+  const result = evaluateClassifierHealth(
+    [{ classification_method: "claude" }, { classification_method: "heuristic" }],
+    false,
+    "rate_limited",
+  );
+  assert.equal(result.status, "Degraded");
+  assert.match(result.detail, /currently rate-limited/);
+});
+
+runTest("Classifier is Degraded when the newest anthropic row is error", () => {
+  const result = evaluateClassifierHealth([{ classification_method: "claude" }], false, "error");
+  assert.equal(result.status, "Degraded");
+  assert.match(result.detail, /currently erroring/);
+});
+
+runTest("Classifier ignores the anthropic row when the cap is closed", () => {
+  const result = evaluateClassifierHealth([{ classification_method: "heuristic" }], true, "error");
+  assert.equal(result.status, "Operational");
+});
+
+runTest("Classifier falls back to the row-derived result when the newest anthropic row is ok", () => {
+  const result = evaluateClassifierHealth([{ classification_method: "claude" }], false, "ok");
+  assert.equal(result.status, "Operational");
+});
+
 runTest("a closed cap keeps Classifier, Data Pipeline, and Intelligence Feed Operational", () => {
   const signalAt = new Date(NOW - 5 * 60 * 1000).toISOString();
   const classifier = evaluateClassifierHealth(

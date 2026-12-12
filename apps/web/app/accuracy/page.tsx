@@ -7,7 +7,7 @@ const PAGE_DESCRIPTION =
   "What BBR records on every item, and the standard it uses before publishing performance statistics.";
 
 export const metadata = {
-  title: "Accuracy | Blue Beacon Research",
+  title: "Method | Blue Beacon Research",
   description: PAGE_DESCRIPTION,
 };
 
@@ -21,7 +21,7 @@ const RECORDED_ITEMS = [
 export function AccuracyReport() {
   return (
     <div className="min-h-screen bg-[#0e0e0e] text-[#e5e2e1] flex flex-col" style={{ fontFamily: "'Inter', sans-serif" }}>
-      <PublicHeader badge="ACCURACY" />
+      <PublicHeader badge="METHOD" />
 
       <main className="flex-1 max-w-4xl w-full mx-auto p-8 py-16">
         <h1 className="text-2xl font-bold text-white mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>

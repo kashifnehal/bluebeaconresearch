@@ -4,6 +4,8 @@
 
 Last updated: 2026-11-24 (TASK NQW3-FILTER1 complete, Parts 1-10 — oil direction-label review + exclude-word fix, all new behavior off by default)
 
+> ⚠️ NEW 2026-12-12 (TASK GOLIVE-FIX1 Part 2, `apps/web` only, `this commit`) — `/status`'s "Analysis" row now shows Degraded when the newest `service_health_events` row for `anthropic` is `rate_limited`/`error`, not just whenever the 6 h window had any Claude-classified row (which the credit-balance breaker's brief pause/retry windows could still produce). `TopBar.tsx`'s invented "v2.4.0-STABLE" label removed; `/privacy` no longer describes vendors as merely "referenced in dependencies"; `/accuracy`'s title/chip now say "Method" (nav already did). See `LIVE_TODO.md`.
+
 > ⚠️ NEW 2026-12-12 (TASK GOLIVE-FIX1 Part 1, `apps/web` only, `this commit`) — event page no longer sends internal media-impact caveat text to the client (removed from both signals API responses and the event hero); "Predicted"→"Assessed"; "Full Analyst Briefing"→"Full Briefing". Fixed the per-signal chat panel showing a false "server problem" message on load: root cause was a concurrent auth-token-refresh race in `lib/supabase-server.ts`'s `createClient()`, the one caller TASK HEALTH-3 Part 1's dedup fix (below) didn't cover. See `LIVE_TODO.md`.
 
 > ⚠️ NEW 2026-12-12 (TASK BREAKER-CAL Part 3, `apps/backend` only, `this commit`) — `eia-weekly.ts` upsert failures now throw a short `describeError()` message ("html error page (N chars) (Error code 522)") instead of a whole Cloudflare HTML page. `cot-collector.ts:184` still throws the raw message (not changed). See `LIVE_TODO.md`.

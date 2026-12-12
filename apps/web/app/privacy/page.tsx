@@ -87,7 +87,7 @@ export default function PrivacyPage() {
           </ul>
 
           <h2 className="pt-4 text-base font-semibold text-text-primary">Who processes data</h2>
-          <p>These services are referenced in this repository&apos;s dependencies or environment variables.</p>
+          <p>These services are used to run Blue Beacon Research.</p>
           <ul className="list-disc space-y-2 pl-5">
             <li>
               <span className="text-text-primary">Supabase</span> stores the database and authentication (
