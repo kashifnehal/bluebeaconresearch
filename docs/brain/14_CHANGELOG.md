@@ -10,6 +10,10 @@ This document records historic development milestones, schema evolutions, featur
 
 ## Milestone Evolution & Historical Log
 
+## 2026-12-13 — /calendar e2e check actually tests /calendar (TASK NODATA-CONF-F1 Part 5, `apps/web` e2e only, `this commit`)
+
+- Without `PROJECT_READY=true`, `proxy.ts` redirected `/calendar` to `/`, so the existing "loads clean" check passed against the homepage, not the calendar. Added `env: { PROJECT_READY: "true" }` to `playwright.config.ts`'s `webServer` (proxy.ts untouched) and a new dedicated test asserting `[data-testid="calendar-filter-bar"]` renders. See `LIVE_TODO.md` for detail.
+
 ## 2026-12-13 — cot-collector error text shortened, Dec 2026 EIA calendar rows re-checked (TASK NODATA-CONF-F1 Part 4, `apps/backend` + both calendar JSON copies, `this commit`)
 
 - `cot-collector.ts`'s `cot_positions` upsert-error throw now runs through `describeError()`, same fix as `eia-weekly.ts` (a Cloudflare 522 HTML page now throws a short message under 300 chars, not the whole page). Re-opened `eia.gov/petroleum/supply/weekly/schedule.php`: no December 2026 exception listed (table jumps Nov 6, 2026 → Jan 15, 2027). Both calendar JSON copies' Dec 23/30 EIA rows' `timeNote` updated to say so as of 2026-12-13; `scheduleStatus`/`lastCheckedAt` left unchanged per task scope. See `LIVE_TODO.md` for detail.

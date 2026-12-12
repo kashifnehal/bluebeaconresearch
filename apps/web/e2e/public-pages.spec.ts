@@ -63,3 +63,17 @@ test("/accuracy shows no percent figure", async ({ page }) => {
   const bodyText = await page.locator("body").innerText();
   expect(bodyText.includes("%"), "/accuracy rendered a % character").toBe(false);
 });
+
+// TASK NODATA-CONF-F1 Part 5 — without PROJECT_READY=true (set in
+// playwright.config.ts's webServer env), proxy.ts redirects /calendar to
+// "/", so the "/calendar loads clean" check above was really just
+// re-testing the homepage. Asserts a calendar-only element — the filter
+// bar, always rendered regardless of which events fall in the current
+// window — so the check actually fails if /calendar ever gets redirected
+// again. Waits on the locator itself rather than "networkidle": this page's
+// background data/count queries can stall well past a network-idle window
+// in an environment with no live DB reachable, same as /how-it-works above.
+test("/calendar actually renders the calendar, not a redirect to the homepage", async ({ page }) => {
+  await page.goto("/calendar");
+  await expect(page.locator('[data-testid="calendar-filter-bar"]')).toBeVisible();
+});

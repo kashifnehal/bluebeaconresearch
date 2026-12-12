@@ -19,5 +19,9 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
+    // Without this, proxy.ts's project-not-ready gate redirects every
+    // protected route (including /calendar) to "/", so a "loads clean"
+    // check against them was really just re-testing the homepage.
+    env: { PROJECT_READY: "true" },
   },
 });

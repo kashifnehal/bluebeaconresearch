@@ -8,6 +8,10 @@
 
 ---
 
+## 2026-12-13 — /calendar e2e check actually tests /calendar (TASK NODATA-CONF-F1 Part 5, `apps/web` e2e only, `this commit`)
+
+- The `/calendar loads clean` Playwright check was really re-testing the homepage (unready-project redirect). Fixed via the webServer env, not `proxy.ts`; added a dedicated calendar-only assertion. See `docs/brain/LIVE_TODO.md` for full detail.
+
 ## 2026-12-13 — cot-collector error text shortened, Dec 2026 EIA calendar rows re-checked (TASK NODATA-CONF-F1 Part 4, `apps/backend` + both calendar JSON copies, `this commit`)
 
 - Upsert-error throw now runs through `describeError()`, same fix as `eia-weekly.ts`. Dec 23/30, 2026 EIA calendar rows re-checked against eia.gov; still no exception, `timeNote` updated. See `docs/brain/LIVE_TODO.md` for full detail.
