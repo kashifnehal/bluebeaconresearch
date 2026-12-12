@@ -2,6 +2,8 @@
 
 > **📍 Doc status — current as of 2026-11-09** for the event page's server-rendered hero. `claude/23_TODO.md` is not in this repo.
 
+> ⚠️ UPDATED 2026-12-13 (TASK MERGE-DEC12C — catch-up for TASK GOLIVE-FIX1, which shipped 2026-12-12 but left this file out) — `MediaImpactTag.tsx` now shows only the entity name and the fixed disclaimer line (no caveat prop; `mediaImpactCaveat` removed end to end). `MarketImpactAssessment.tsx`'s chip label "Predicted"→"Assessed"; `EventDetailClient.tsx` "Full Analyst Briefing"→"Full Briefing". `TopBar.tsx` no longer shows the invented "v2.4.0-STABLE" version label. `lib/media-impact-watchlist.ts` deleted (dead code). Full detail: `docs/brain/06_COMPONENTS.md`, `docs/brain/LIVE_TODO.md`.
+
 > ⚠️ UPDATED 2026-11-30 (TASK W8 Part 1) — the watchlist symbol page's click-to-attribute chart panel is extracted into its own `ChartAttributionPanel.tsx`, heading changed from "Why did this move happen?" to "BBR signals near this date" (old text removed everywhere in `apps/web`), now caps at 2 rows and shows a dedicated no-record message. Full detail: `docs/brain/06_COMPONENTS.md`, `docs/brain/05_API.md`.
 
 > ⚠️ UPDATED 2026-11-17 (TASK W6 Part 3, `this commit`) — `MarketImpactAssessment`'s method-note sentence (sample size/asset/checkpoint hours) now renders once per signal instead of once per affected asset. Full detail: `docs/brain/06_COMPONENTS.md`, `docs/brain/LIVE_TODO.md`.
