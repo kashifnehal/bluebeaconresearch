@@ -794,7 +794,15 @@ apps/web/app/api/
 │                                lowercased URL hostname with a leading `www.` removed.
 ├── signals/[id]/chat/route.ts → #111 BFF: GET+POST, forwards the caller's Supabase
 │                                session as Bearer to Fastify `/v1/signals/:id/chat`
-│                                (same auth-forwarding pattern as telegram/connect-code)
+│                                (same auth-forwarding pattern as telegram/connect-code).
+│                                2026-12-12 (TASK NODATA-CONF-F1 Part 3): exports
+│                                `isSignalChatAvailable()` (`Boolean(process.env.API_URL)`).
+│                                When false: GET/POST return `404 { "available": false }`
+│                                (no error-level log, was a logged 500 config_error), and
+│                                the event page's server component (`EventDetailRest.tsx`)
+│                                uses the same check to decide whether `SignalChatPanel`
+│                                renders at all — see `docs/brain/05_API.md` §"GET/POST
+│                                /api/signals/:id/chat".
 ├── market-impact/route.ts    → #227 calendar integration (2026-09-27): GET ?assets=A,B,C,
 │                                asset-level magnitude/time-horizon/checkpoints, reusing
 │                                signals/[id]/route.ts's exact query (shared

@@ -2,6 +2,8 @@
 
 > **📍 Doc status — live status banners as of 2026-11-24 (TASK NQW3-FILTER1 complete, Parts 1-10 — see the banner immediately below).**
 
+> ⚠️ NEW 2026-12-12 (TASK NODATA-CONF-F1 Part 3, `apps/web` only, `this commit`) — "Ask about this signal" availability is now decided server-side: when `API_URL` is unset, the chat route returns `404 { available: false }` (no error log, was a logged 500) and the event page's server component doesn't render the panel at all. No env var added or renamed. Full detail: `docs/brain/LIVE_TODO.md`.
+
 > ⚠️ NEW 2026-12-12 (TASK NODATA-CONF-F1 Part 2, `apps/web` + `apps/backend`, `this commit`) — No raw confidence percent shown anywhere in the UI (ADR 050/D54): removed from the homepage card, dashboard featured card, and `SignalQuickView`'s preview drawer. Chip aria-labels (screen-reader only) and the confidence value in APIs/types are unchanged. Help FAQ answer rewritten to match. Full detail: `docs/brain/LIVE_TODO.md`.
 
 > ⚠️ NEW 2026-12-12 (TASK NODATA-CONF-F1 Part 1, `apps/web` + `apps/backend`, `this commit`) — Backtesting Lab no longer returns or shows invented numbers: both API routes' mock generators deleted, response is `{results: [], available: false}`, and the page shows only "No backtest results are available yet." The "Backtesting Lab" link is removed from the homepage footer, sidebar nav, and command palette (page still reachable by direct URL). Full detail: `docs/brain/LIVE_TODO.md`.

@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { NextRequest } from "next/server";
 import { GET as getSignalDetail, type EventDetailResponse } from "@/app/api/signals/[id]/route";
+import { isSignalChatAvailable } from "@/app/api/signals/[id]/chat/route";
 import { serverTimingComment, serverTimingEnabled } from "@/lib/server-timing";
 import { EventDetailClient } from "./EventDetailClient";
 
@@ -53,7 +54,7 @@ export async function EventDetailRest({ id }: { id: string }) {
   return (
     <div className="contents">
       {timingMark(loaded.streamRestMs)}
-      <EventDetailClient data={loaded.payload} />
+      <EventDetailClient data={loaded.payload} chatAvailable={isSignalChatAvailable()} />
     </div>
   );
 }

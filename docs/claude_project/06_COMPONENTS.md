@@ -356,6 +356,8 @@ Dense table of the already-loaded dashboard feed, toggled against the card list.
 - Always-visible, non-dismissible footer strip under the input: "This assistant explains the signal only — it can't give personalized investment advice."
 - Reload must restore history from `signal_chat_messages`. Styling uses working stitch tokens (`text-on-surface`, `text-on-surface-variant`, `text-primary-fixed-dim`) — `text-text-secondary` / `text-muted` / `text-bg-app` do not map in `tailwind.config.ts`. Composer stacks below a 420px container width.
 
+**Availability gate (2026-12-12, TASK NODATA-CONF-F1 Part 3):** `EventDetailClient` only mounts this component when its new `chatAvailable` prop is `true`, set by the server component `EventDetailRest.tsx` via `isSignalChatAvailable()` (exported from the route file). Given fact for this task (Vercel logs, not independently re-checked here): the Vercel project has `NEXT_PUBLIC_API_URL` but not `API_URL`, so this panel used to always mount and its first GET returned a logged 500. See `docs/brain/05_API.md` for the route-side 404 change.
+
 ---
 
 ### SeverityBadge (apps/web/components/signals/SeverityBadge.tsx)

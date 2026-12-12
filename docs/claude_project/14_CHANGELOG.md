@@ -8,6 +8,10 @@
 
 ---
 
+## 2026-12-12 — "Ask about this signal" availability decided server-side (TASK NODATA-CONF-F1 Part 3, `apps/web`, `this commit`)
+
+- When `API_URL` is unset the chat route now returns `404 { available: false }` with no error log, and the event page's server component decides not to render the panel at all, instead of mounting it and letting the first client fetch fail. No env var added/renamed. See `docs/brain/LIVE_TODO.md` for full detail.
+
 ## 2026-12-12 — No raw confidence percent anywhere in the UI (TASK NODATA-CONF-F1 Part 2, `apps/web` + `apps/backend`, `this commit`, ADR 050/D54)
 
 - Removed the visible confidence percent from the homepage card, dashboard featured card, and `SignalQuickView`'s preview drawer. Chip aria-labels (screen-reader only) and the confidence value in APIs/types unchanged. Help FAQ answer rewritten to match. See `docs/brain/LIVE_TODO.md` for full detail.

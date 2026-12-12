@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { createClient } from "@/lib/supabase-server";
-import { apiError, apiErrorLogged } from "@/lib/api-response";
+import { apiError } from "@/lib/api-response";
 
 // #111 (frontend half) — proxies to the backend chat endpoints added in the
 // previous commit (apps/backend `signal-chat.routes.ts`). Same auth-forwarding
@@ -13,6 +13,14 @@ import { apiError, apiErrorLogged } from "@/lib/api-response";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+
+// The chat feature is held until after go-live and is only wired up when
+// API_URL is set. The event page checks this server-side (see
+// EventDetailRest.tsx) to decide whether to render the panel at all, instead
+// of rendering it and letting the client's first fetch fail.
+export function isSignalChatAvailable(): boolean {
+  return Boolean(process.env.API_URL);
+}
 
 async function getAccessToken(): Promise<string | null> {
   try {
@@ -34,11 +42,12 @@ export async function GET(
   const { id } = await params;
   if (!id) return apiError(400, "missing_id");
 
+  if (!isSignalChatAvailable()) return NextResponse.json({ available: false }, { status: 404 });
+
   const token = await getAccessToken();
   if (!token) return apiError(401, "unauthorized");
 
-  const apiBase = process.env.API_URL?.replace(/\/$/, "");
-  if (!apiBase) return apiErrorLogged(500, "config_error", "Missing API_URL env var");
+  const apiBase = process.env.API_URL!.replace(/\/$/, "");
 
   // #276 — forward "Load older messages" paging params straight through.
   const before = req.nextUrl.searchParams.get("before");
@@ -71,6 +80,8 @@ export async function POST(
   const { id } = await params;
   if (!id) return apiError(400, "missing_id");
 
+  if (!isSignalChatAvailable()) return NextResponse.json({ available: false }, { status: 404 });
+
   const token = await getAccessToken();
   if (!token) return apiError(401, "unauthorized");
 
@@ -78,8 +89,7 @@ export async function POST(
   const message = typeof body?.message === "string" ? body.message.trim() : "";
   if (!message) return apiError(400, "missing_message");
 
-  const apiBase = process.env.API_URL?.replace(/\/$/, "");
-  if (!apiBase) return apiErrorLogged(500, "config_error", "Missing API_URL env var");
+  const apiBase = process.env.API_URL!.replace(/\/$/, "");
 
   try {
     const res = await fetch(`${apiBase}/v1/signals/${encodeURIComponent(id)}/chat`, {

@@ -10,6 +10,10 @@ This document records historic development milestones, schema evolutions, featur
 
 ## Milestone Evolution & Historical Log
 
+## 2026-12-12 — "Ask about this signal" availability decided server-side (TASK NODATA-CONF-F1 Part 3, `apps/web`, `this commit`)
+
+- Chat BFF route now exports `isSignalChatAvailable()` and returns `404 { available: false }` (no error log) instead of a logged `500 config_error` when `API_URL` is unset. The event page's server component (`EventDetailRest.tsx`) uses the same check to decide whether `SignalChatPanel` renders at all, so visitors no longer see a false "server problem" state. No env var added/renamed. See `LIVE_TODO.md` for detail.
+
 ## 2026-12-12 — No raw confidence percent anywhere in the UI (TASK NODATA-CONF-F1 Part 2, `apps/web` + `apps/backend`, `this commit`, ADR 050/D54)
 
 - Removed the visible confidence percent from the homepage featured card, the dashboard featured card (`data-tour="confidence-score"`), and `SignalQuickView.tsx`'s preview drawer. `commodityChipAriaLabel()` (screen-reader text only) and the confidence value in APIs/types untouched. Rewrote `lib/help-faq.ts`'s confidence FAQ answer (mirrored in `apps/backend/src/lib/search-catalog.ts`) to say the number is used internally and not shown. Dropped the dashboard onboarding tour step that targeted the removed field. See `LIVE_TODO.md` for detail.

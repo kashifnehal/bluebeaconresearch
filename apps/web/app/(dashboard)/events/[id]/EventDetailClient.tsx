@@ -80,7 +80,13 @@ function eventTypeLabel(eventType?: string | null): string {
     .join(" ");
 }
 
-export function EventDetailClient({ data }: { data: EventDetailResponse }) {
+export function EventDetailClient({
+  data,
+  chatAvailable = false,
+}: {
+  data: EventDetailResponse;
+  chatAvailable?: boolean;
+}) {
   const router = useRouter();
   const { user } = useAuth();
   const signal = data.signal;
@@ -418,8 +424,13 @@ export function EventDetailClient({ data }: { data: EventDetailResponse }) {
 
               {/* #111 (frontend half) — chat panel, below the existing
                  Full Briefing / Impact Breakdown sections above.
-                 Does not touch or restyle those sections. */}
-              <SignalChatPanel signalId={signal.id} classificationMethod={signal.classificationMethod} />
+                 Does not touch or restyle those sections. Held until after
+                 go-live: the server (EventDetailRest.tsx) decides whether
+                 API_URL is configured and this panel renders at all, rather
+                 than rendering it and letting the client's first fetch fail. */}
+              {chatAvailable ? (
+                <SignalChatPanel signalId={signal.id} classificationMethod={signal.classificationMethod} />
+              ) : null}
             </div>
           </TabsContent>
 

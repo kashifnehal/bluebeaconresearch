@@ -187,6 +187,68 @@ async function main() {
     },
   );
 
+  await runTest(
+    "chat panel renders only when the server says chatAvailable (TASK NODATA-CONF-F1 Part 3)",
+    async () => {
+      const originalFetch = globalThis.fetch;
+      globalThis.fetch = (async () =>
+        new Response(JSON.stringify({ data: [] }), { status: 200 })) as typeof fetch;
+
+      async function renderWith(chatAvailable?: boolean) {
+        const queryClient = new QueryClient();
+        document.body.replaceChildren();
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        const root = createRoot(host);
+        await act(async () => {
+          root.render(
+            createElement(
+              AppRouterContext.Provider,
+              { value: fakeRouter },
+              createElement(
+                QueryClientProvider,
+                { client: queryClient },
+                createElement(
+                  AuthProvider,
+                  null,
+                  createElement(
+                    TooltipProvider,
+                    null,
+                    createElement(EventDetailClient, { data, chatAvailable }),
+                  ),
+                ),
+              ),
+            ),
+          );
+        });
+        await act(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        });
+        return { root, queryClient };
+      }
+
+      try {
+        const unavailable = await renderWith(false);
+        try {
+          assert.equal(document.body.innerHTML.includes('data-testid="signal-chat-panel"'), false);
+        } finally {
+          await act(async () => unavailable.root.unmount());
+          unavailable.queryClient.clear();
+        }
+
+        const available = await renderWith(true);
+        try {
+          assert.equal(document.body.innerHTML.includes('data-testid="signal-chat-panel"'), true);
+        } finally {
+          await act(async () => available.root.unmount());
+          available.queryClient.clear();
+        }
+      } finally {
+        globalThis.fetch = originalFetch;
+      }
+    },
+  );
+
   async function renderSourcesTab(sources: EventDetailResponse["sources"]) {
     const sourcesData: EventDetailResponse = {
       signal: fakeSignal(),
