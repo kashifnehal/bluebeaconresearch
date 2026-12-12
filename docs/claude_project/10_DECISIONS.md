@@ -1043,3 +1043,13 @@ The thresholds above are working rules from BBR's own data, not published standa
 **Rationale:** The founder set this on 2026-11-07. Whether first-party attribution needs consent is a design choice, not a researched legal conclusion.
 
 **Cross-tree mapping:** The same entry is in `docs/brain/10_DECISIONS.md`.
+
+## D54: No raw statistical confidence number anywhere in the product UI (2026-12-12)
+
+**Context:** The confidence value the classifier self-reports (its own certainty in its read of an event, not a calibrated probability of a price move) was printed as a percent in four places: the public homepage's featured-signal card ("Classification confidence"), the dashboard's featured card (`data-tour="confidence-score"`), `SignalQuickView.tsx`'s preview drawer, and per-asset `CommodityChip` aria-labels. Chips had already been fixed to show ticker/direction only in an earlier pass, but the other three spots still printed `Math.round(confidence*100)%`, and `lib/help-faq.ts`'s FAQ answer still described it as shown "on the featured card, stream rows, and some previews."
+
+**Decision:** No raw confidence percent is shown anywhere in signed-in or signed-out product UI. The screen-reader label on commodity chips keeps the exact wording "model classification confidence N%" (accessibility text, not visible UI). The confidence value itself stays in every API response and type — this is a display-only rule, not a data-removal rule.
+
+**Rationale:** The number is a self-reported model certainty, not a calibrated probability of a price move — showing it as a precise percent invites readers to treat it as one. This decision was made in the separate business-planning/research tool (project research docs, October 2026); recording it here because this repo had no record of it and TASK NODATA-CONF-F1 Part 2 is the enforcement of it.
+
+**Cross-tree mapping:** Recorded as **ADR 050** in `docs/brain/10_DECISIONS.md`.

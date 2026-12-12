@@ -79,6 +79,38 @@ async function main() {
     }
   });
 
+  await runTest("latest-signal card shows no confidence percent (decision: no statistical confidence number in the UI)", async () => {
+    const { renderHomePage } = await import("./page");
+    const { root } = await renderElement(
+      document,
+      renderHomePage({
+        signedIn: false,
+        latestSignal: {
+          id: "sig-1",
+          title: "Test event",
+          summary: "Test summary",
+          severity: 7,
+          confidence: 0.82,
+          country: "Yemen",
+          region: "middle-east",
+          sources_count: 2,
+          is_breaking: false,
+          created_at: "2026-12-12T00:00:00.000Z",
+          event_date: "2026-12-12T00:00:00.000Z",
+          commodity_impacts: [{ asset: "USOIL", direction: "up", confidence: 0.82 }],
+        },
+        totalSignals: 10,
+        assessments: [],
+      }),
+    );
+    try {
+      assert.doesNotMatch(document.body.innerHTML, /82%/);
+      assert.equal(document.body.innerHTML.includes("Classification confidence"), false);
+    } finally {
+      await act(async () => root.unmount());
+    }
+  });
+
   await runTest("pricing section uses the two new buttons and drops the old plan claims", async () => {
     const { root } = await renderHome([]);
     try {

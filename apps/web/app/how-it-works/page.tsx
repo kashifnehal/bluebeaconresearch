@@ -89,7 +89,7 @@ export const CLAIM_ROWS: ClaimRow[] = [
   },
   {
     claim: "Confidence reflects the model's certainty in its own read of the event — not how many reports we have.",
-    proof: "Stated directly in the product's own onboarding tour, next to the confidence score.",
+    proof: "Stated directly in the Help answer for \"What does the confidence score mean?\"",
   },
   {
     claim: "When multiple reports describe the same event, we count them as merged reports — not as distinct outlets.",

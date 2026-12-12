@@ -834,26 +834,6 @@ export default function DashboardPage() {
                             {featured.country || "Global"}
                           </div>
                         </div>
-                        <div data-tour="confidence-score">
-                          <div
-                            className="text-[12px] md:text-[11px] uppercase mb-1"
-                            style={{
-                              color: "var(--text-muted)",
-                              fontFamily: "'Space Grotesk', sans-serif",
-                            }}
-                          >
-                            Confidence
-                          </div>
-                          <div
-                            className="text-sm font-bold"
-                            style={{
-                              color: "var(--accent)",
-                              fontFamily: "'Inter', sans-serif",
-                            }}
-                          >
-                            {Math.round(featured.confidence * 100)}%
-                          </div>
-                        </div>
                       </div>
                     </div>
 

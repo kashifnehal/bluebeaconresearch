@@ -17,7 +17,7 @@ export const HELP_FAQ_ITEMS: HelpFaqItem[] = [
     id: "confidence",
     question: "What does the confidence score mean?",
     answer:
-      "The number on a signal (shown as a percent on the Intelligence Feed featured card, stream rows, and some previews) is the classifier's self-reported certainty that it classified the event correctly. It is not a calibrated probability that a named market will move in the stated direction, and it is not a price forecast. Per-asset chips on cards and in the Market Impact Assessment box do not print that percent; they show ticker and direction only. A keyword fallback is used instead of a full read of the article only when no research-model client is configured, and that path produces a small set of formula values rather than a judged confidence. When the classifier cannot run because the daily cap is closed or because of a temporary error, collection pauses and no signal is created from a keyword guess.",
+      "The classifier records a self-reported certainty that it classified the event correctly. That number is used internally and is not shown as a number anywhere in the product, because it is not a calibrated probability that a named market will move in the stated direction, and it is not a price forecast. Per-asset chips on cards and in the Market Impact Assessment box show ticker and direction only. A keyword fallback is used instead of a full read of the article only when no research-model client is configured, and that path produces a small set of formula values rather than a judged confidence. When the classifier cannot run because the daily cap is closed or because of a temporary error, collection pauses and no signal is created from a keyword guess.",
   },
   {
     id: "accuracy-history",

@@ -272,15 +272,9 @@ export function renderHomePage(input: {
                           <div className="relative z-10 text-center">
                             <div className="flex items-center justify-center gap-2 mb-4">
                               <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
-                              <span className="font-label text-[12px] md:text-[10px] uppercase tracking-[0.2em] font-black text-on-surface">Classification confidence</span>
+                              <span className="font-label text-[12px] md:text-[10px] uppercase tracking-[0.2em] font-black text-on-surface">Automated classification</span>
                             </div>
-                            <div className="text-4xl md:text-6xl font-mono text-primary font-extrabold tracking-tighter">
-                              {Math.round(latestSignal.confidence * 100)}%
-                            </div>
-                            <p className="mt-3 font-label text-[12px] md:text-[8px] text-on-surface-variant uppercase tracking-widest font-bold">Uncertainty for this assessment — not a hit rate</p>
-                            <div className="w-full bg-surface-container-high h-2 mt-6 rounded-full overflow-hidden max-w-[240px] mx-auto">
-                              <div className="bg-primary h-full transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(111,251,190,0.5)]" style={{ width: `${latestSignal.confidence * 100}%` }}></div>
-                            </div>
+                            <p className="mt-3 font-label text-[12px] md:text-[8px] text-on-surface-variant uppercase tracking-widest font-bold max-w-[220px] mx-auto">Assessed by language-model classification, not a human analyst</p>
                           </div>
                         </div>
                       </div>

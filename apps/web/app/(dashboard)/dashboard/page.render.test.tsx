@@ -145,6 +145,19 @@ async function main() {
     }
   });
 
+  await runTest("featured card shows no confidence percent or label (decision: no statistical confidence number in the UI)", async () => {
+    const { root, client, restoreFetch } = await renderDashboard([makeSignal(0, { confidence: 0.6 })]);
+    try {
+      const html = document.body.innerHTML;
+      assert.doesNotMatch(html, /60%/);
+      assert.equal(html.includes(">Confidence<"), false);
+    } finally {
+      restoreFetch();
+      await act(async () => root.unmount());
+      client.clear();
+    }
+  });
+
   await runTest("one combined status line holds data-as-of, coverage-line, window-expanded-line in order", async () => {
     const { root, client, restoreFetch } = await renderDashboard();
     try {

@@ -12,7 +12,7 @@ import {
   formatImpactDirections,
   sourceConfirmationLabel,
 } from "@/lib/market-impact-assessment";
-import { formatConfidencePercent, shouldShowLastUpdated } from "@/lib/signal-display";
+import { shouldShowLastUpdated } from "@/lib/signal-display";
 import { uniqueSourceCount } from "@/lib/source-host";
 import { safeFormatDistanceToNow } from "@/lib/utils";
 
@@ -261,22 +261,6 @@ export function SignalQuickView({
                       </p>
                     ) : null}
                   </div>
-                </Part>
-
-                {/* Same percent, same meaning, as the dashboard's featured-card
-                    "Confidence" field (data-tour="confidence-score" in
-                    app/(dashboard)/dashboard/page.tsx) and the help-center
-                    answer for "What does the confidence score mean?" — the
-                    classifier's self-reported certainty in its own read of
-                    the event, not a per-asset number. */}
-                <Part label="Confidence">
-                  <p
-                    data-testid="quick-view-confidence"
-                    className="text-sm font-bold"
-                    style={{ color: "var(--accent)" }}
-                  >
-                    {formatConfidencePercent(signal.confidence)}
-                  </p>
                 </Part>
 
                 {impacts.length > 0 ? (

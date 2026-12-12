@@ -198,7 +198,7 @@ Small 14-day real match-count trend under each rule's name on `/alerts`, fed by 
 **Trigger:** ? icon in TopBar (unchanged). Sidebar Help now goes to `/help` instead.
 
 Content (5 accordion sections):
-1. **Reading signal cards** — severity 1–10 explanation, confidence %, direction
+1. **Reading signal cards** — severity 1–10 explanation, direction (no confidence % shown anywhere in the UI as of 2026-12-12, TASK NODATA-CONF-F1 Part 2)
 2. **Setting up Telegram alerts** — step by step: find @BlueBeaconBot → /connect [code]
 3. **Using the map** — click dots, Global Tension Index explanation
 4. **Backtesting** — not available yet; no simulated/illustrative results shown (2026-12-12, TASK NODATA-CONF-F1 Part 1)
@@ -304,7 +304,7 @@ interface SignalCardProps {
 - Source badge (NEWS/GEOPOLITICAL SIGNAL) + Signal ID + timestamp
 - Title (h2 size, font-medium text-white)
 - Summary paragraph
-- Region + Country + Confidence badges
+- Country/Region field (Confidence field removed 2026-12-12, TASK NODATA-CONF-F1 Part 2 — no confidence % shown anywhere in the UI)
 - "ANALYZE IMPACT →" button → /events/[signal.id] (new tab; #123 remainder 2026-09-19)
 - Price-at-signal row (if price_at_signal populated and signal < 72h):
   "WTI at signal: $84.20 | Now: $87.31 +3.7% ↑ · 4h 23m ago"

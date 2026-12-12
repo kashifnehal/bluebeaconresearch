@@ -8,6 +8,10 @@
 
 ---
 
+## 2026-12-12 — No raw confidence percent anywhere in the UI (TASK NODATA-CONF-F1 Part 2, `apps/web` + `apps/backend`, `this commit`, ADR 050/D54)
+
+- Removed the visible confidence percent from the homepage card, dashboard featured card, and `SignalQuickView`'s preview drawer. Chip aria-labels (screen-reader only) and the confidence value in APIs/types unchanged. Help FAQ answer rewritten to match. See `docs/brain/LIVE_TODO.md` for full detail.
+
 ## 2026-12-12 — Backtesting Lab stops returning invented numbers, unlinked from nav (TASK NODATA-CONF-F1 Part 1, `apps/web` + `apps/backend`, `this commit`)
 
 - Both backtesting API routes' mock-data generators are deleted; they now return `{results: [], available: false}`. The `/backtesting` page shows only "No backtest results are available yet." — never a chart, table, or number. Removed the "Backtesting Lab" link from the homepage footer, sidebar nav, and command palette. See `docs/brain/LIVE_TODO.md` for full detail.

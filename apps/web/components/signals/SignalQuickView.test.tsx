@@ -186,7 +186,7 @@ async function main() {
     }
   });
 
-  await runTest("shows Confidence as a rounded percent, same field/format as the dashboard featured card", async () => {
+  await runTest("never shows a raw confidence percent (decision: no statistical confidence number in the UI)", async () => {
     clearQuickViewDetailCache();
     const original = globalThis.fetch;
     globalThis.fetch = (async () =>
@@ -196,9 +196,8 @@ async function main() {
       const signal = baseSignal({ id: "sig-confidence", confidence: 0.823 });
       const rendered = await renderDrawer(signal);
       root = rendered.root;
-      assert.match(rendered.html, /data-testid="quick-view-confidence"[^>]*>\s*82%/);
-      const text = visibleText(rendered.html);
-      assert.match(text, /Confidence/);
+      assert.equal(rendered.html.includes('data-testid="quick-view-confidence"'), false);
+      assert.doesNotMatch(rendered.html, /82%/);
     } finally {
       globalThis.fetch = original;
       root?.unmount();

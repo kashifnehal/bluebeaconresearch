@@ -10,6 +10,10 @@ This document records historic development milestones, schema evolutions, featur
 
 ## Milestone Evolution & Historical Log
 
+## 2026-12-12 — No raw confidence percent anywhere in the UI (TASK NODATA-CONF-F1 Part 2, `apps/web` + `apps/backend`, `this commit`, ADR 050/D54)
+
+- Removed the visible confidence percent from the homepage featured card, the dashboard featured card (`data-tour="confidence-score"`), and `SignalQuickView.tsx`'s preview drawer. `commodityChipAriaLabel()` (screen-reader text only) and the confidence value in APIs/types untouched. Rewrote `lib/help-faq.ts`'s confidence FAQ answer (mirrored in `apps/backend/src/lib/search-catalog.ts`) to say the number is used internally and not shown. Dropped the dashboard onboarding tour step that targeted the removed field. See `LIVE_TODO.md` for detail.
+
 ## 2026-12-12 — Backtesting Lab stops returning invented numbers, unlinked from nav (TASK NODATA-CONF-F1 Part 1, `apps/web` + `apps/backend`, `this commit`)
 
 - Deleted `mockResult()` from both `apps/web/app/api/backtesting/route.ts` and `apps/backend/src/routes/backtesting.ts`; both now return `{results: [], available: false}`. `/backtesting` page shows a single honest line, "No backtest results are available yet.", no chart/table/digit. Removed the "Backtesting Lab" link from the homepage footer, sidebar nav, and command-palette catalogs (web + backend). Repo-wide sweep for other invented/placeholder/forward-filled values found nothing else user-visible needing a fix. See `LIVE_TODO.md` for detail.
