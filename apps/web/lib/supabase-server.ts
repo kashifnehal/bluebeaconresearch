@@ -39,6 +39,52 @@ export async function resolveRouteUser(
   return user;
 }
 
+// Every call used to build a brand-new createServerClient() — a brand-new
+// in-memory GoTrueClient with its own session state. When several routes hit
+// the same expired session at once (a dashboard firing /api/signals,
+// /api/prices, /api/cot, ... in parallel, or how-it-works's concurrent
+// getStatsClient() calls), each instance independently called GoTrue's
+// refresh-token endpoint with the SAME refresh token. GoTrue only allows one
+// refresh per token in flight and answers every loser with 409 "Too many
+// concurrent token refresh requests". @supabase/auth-js already de-dupes
+// concurrent refreshes (GoTrueClient's refreshingDeferred), but only within
+// one client instance, so callers presenting byte-identical Supabase auth
+// cookies now share one client instance instead of each minting their own.
+const AUTH_CLIENT_CACHE_TTL_MS = 10_000;
+const SUPABASE_AUTH_COOKIE_PATTERN = /^sb-.+-auth-token(\.\d+)?$/;
+
+type CachedAuthClient = { client: unknown; cachedAt: number };
+const authClientCache = new Map<string, CachedAuthClient>();
+
+export function authCookieCacheKey(allCookies: { name: string; value: string }[]): string | null {
+  const authCookies = allCookies.filter(({ name }) => SUPABASE_AUTH_COOKIE_PATTERN.test(name));
+  if (authCookies.length === 0) return null;
+  return authCookies
+    .map(({ name, value }) => `${name}=${value}`)
+    .sort()
+    .join("&");
+}
+
+export function getCachedAuthClient<T>(cacheKey: string | null, build: () => T): T {
+  if (!cacheKey) return build();
+  const now = Date.now();
+  const cached = authClientCache.get(cacheKey);
+  if (cached && now - cached.cachedAt < AUTH_CLIENT_CACHE_TTL_MS) {
+    return cached.client as T;
+  }
+  const client = build();
+  authClientCache.set(cacheKey, { client, cachedAt: now });
+  for (const [key, entry] of authClientCache) {
+    if (now - entry.cachedAt >= AUTH_CLIENT_CACHE_TTL_MS) authClientCache.delete(key);
+  }
+  return client;
+}
+
+/** Test-only: clears the auth-client cache between test cases. */
+export function __resetAuthClientCacheForTests(): void {
+  authClientCache.clear();
+}
+
 export type RouteSupabaseClients = {
   /** Cookie-scoped client bound to the request's own session — the only client that
    *  should ever be used to decide whether a request is authorized. */
@@ -75,12 +121,15 @@ export async function getRouteSupabaseClients(options?: {
   if (!supabaseUrl || !authUrl || !supabaseAnonKey) return null;
 
   const cookieStore = await cookies();
-  const supabaseAuth = createServerClient(authUrl, supabaseAnonKey, {
-    cookies: {
-      getAll: () => cookieStore.getAll(),
-      setAll: () => {},
-    },
-  });
+  const allCookies = cookieStore.getAll();
+  const supabaseAuth = getCachedAuthClient(authCookieCacheKey(allCookies), () =>
+    createServerClient(authUrl, supabaseAnonKey, {
+      cookies: {
+        getAll: () => allCookies,
+        setAll: () => {},
+      },
+    }),
+  );
 
   const user = await resolveRouteUser(supabaseAuth.auth, options?.verify ?? "server");
 

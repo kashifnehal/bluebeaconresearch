@@ -2,6 +2,8 @@
 
 > **📍 Doc status — current as of 2026-09-26** for `/docs`, `sort=relevance`, the `sort=severity` ordering fix, and BFF-reads-Supabase (not a Fastify proxy). `claude/23_TODO.md` is not in this repo.
 >
+> ⚠️ UPDATED 2026-12-12 (TASK HEALTH-3 Part 1) — fixed the Supabase 409 "Too many concurrent token refresh requests" error on `/api/signals/driver-breakdown`, `/api/prices`, `/api/signals`, `/api/cot`, `/api/alerts/recent`, `/api/signals/pulse`, and `/how-it-works`: `getRouteSupabaseClients()` now shares one cached auth client (keyed by the exact Supabase auth cookie value, 10s TTL) across concurrent calls instead of minting a new one per call, so GoTrue sees at most one refresh per session instead of a race. No proxy, cookie, or public-API change. Full detail: `docs/brain/05_API.md`, `docs/brain/LIVE_TODO.md`.
+>
 > ⚠️ UPDATED 2026-11-30 (TASK W8 Part 1) — `GET /api/signals/attribution` now returns at most 2 results (was 10), direct-asset-match only (no same-region widening), closest-in-time-first with near-duplicate titles collapsed, and a new `noRecordBefore` response for a timestamp before BBR's first-ever stored signal. Frontend panel renamed/extracted to `ChartAttributionPanel.tsx`. Full detail: `docs/brain/05_API.md`.
 
 > ⚠️ NEW 2026-11-17 — new admin-only `GET /v1/admin/db-probe-history`, Redis-only (no DB query), backing a future database-health chart: raw probe history plus a p50/p95/longest-failure-streak summary. Full detail: `docs/brain/05_API.md`.
