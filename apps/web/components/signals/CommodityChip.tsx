@@ -20,7 +20,7 @@ export function CommodityChip({
   direction: Direction;
   confidence: number;
   size?: "sm" | "md";
-  /** Optional one-word context label rendered above the chip, e.g. "Predicted". */
+  /** Optional one-word context label rendered above the chip, e.g. "Assessed". */
   label?: string;
   /** This commodity_impacts entry's direction_shown (apps/backend shownDirection()), if present. */
   directionShown?: DirectionShown | null;

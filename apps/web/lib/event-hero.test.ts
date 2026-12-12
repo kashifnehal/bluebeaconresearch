@@ -38,7 +38,6 @@ runTest("maps the signal row and the earliest report's outlet link", () => {
         raw_data: { url: "https://example.com/a", source: "Example Wire", domain: "example.com" },
       },
     ],
-    null,
   );
   assert.equal(hero.title, "Strait traffic slows");
   assert.equal(hero.summary, "Tankers are waiting.");
@@ -59,7 +58,6 @@ runTest("a report with no url keeps the outlet name and a null link", () => {
         raw_data: { source: "Reuters" },
       },
     ],
-    null,
   );
   assert.equal(hero.sources[0].url, null);
   assert.equal(hero.sources[0].sourceLabel, "Reuters");

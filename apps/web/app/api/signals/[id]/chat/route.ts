@@ -15,11 +15,16 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 async function getAccessToken(): Promise<string | null> {
-  const supabase = await createClient();
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  return session?.access_token ?? null;
+  try {
+    const supabase = await createClient();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    return session?.access_token ?? null;
+  } catch (err) {
+    console.warn("⚠️ [API Signal Chat] session lookup failed:", err);
+    return null;
+  }
 }
 
 export async function GET(

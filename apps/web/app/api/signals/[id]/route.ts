@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getRouteSupabaseClients } from "@/lib/supabase-server";
 import { apiError, apiErrorLogged } from "@/lib/api-response";
 import type { Signal } from "@blue-beacon-research/shared";
-import { loadMediaImpactCaveats } from "@/lib/media-impact-watchlist";
 import {
   fetchSignalOutcomeRows,
   type OutcomeRowsObservation,
@@ -215,7 +214,6 @@ type SignalDetailDeps = {
   fetchSignalOutcomeRows: typeof fetchSignalOutcomeRows;
   prefetchAssetPricePoints: typeof prefetchAssetPricePoints;
   fetchMatchedBaselinesWithTimeout: typeof fetchMatchedBaselinesWithTimeout;
-  loadMediaImpactCaveats: typeof loadMediaImpactCaveats;
   optionalReadBudgetMs?: number;
 };
 
@@ -224,7 +222,6 @@ const defaultSignalDetailDeps: SignalDetailDeps = {
   fetchSignalOutcomeRows,
   prefetchAssetPricePoints,
   fetchMatchedBaselinesWithTimeout,
-  loadMediaImpactCaveats,
 };
 
 function timeAwait<T>(
@@ -293,11 +290,6 @@ export async function GET(
     return withTiming(apiError(401, "unauthorized"));
   }
   note("auth", authStarted);
-
-  // Needs the client only, not the signal row. Awaited with the other late reads.
-  const mediaStarted = started();
-  const mediaCaveatsPromise = deps.loadMediaImpactCaveats(supabase);
-  void mediaCaveatsPromise.catch(() => {});
 
   const signalStarted = started();
   const { data: row, error } = await supabase
@@ -686,8 +678,6 @@ export async function GET(
     steps.push({ name: "baselines", durMs: 0, desc: "skip" });
   }
 
-  const mediaImpactCaveats = await mediaCaveatsPromise;
-  note("media", mediaStarted);
   const assembleStarted = started();
   const mediaImpactEntity =
     typeof row.media_impact_entity === "string" && row.media_impact_entity.trim()
@@ -714,9 +704,6 @@ export async function GET(
     isActive: row.is_active ?? true,
     classificationMethod: row.classification_method ?? null,
     mediaImpactEntity,
-    mediaImpactCaveat: mediaImpactEntity
-      ? (mediaImpactCaveats.get(mediaImpactEntity) ?? null)
-      : null,
     eventCategory: parseEventCategory(row.event_category),
     marketMechanism:
       typeof row.market_mechanism === "string" && row.market_mechanism.trim()

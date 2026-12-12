@@ -54,7 +54,6 @@ export function SignalCard({
           </span>
           <MediaImpactTag
             entity={signal.mediaImpactEntity}
-            caveat={signal.mediaImpactCaveat}
           />
         </div>
         <div className="flex items-center gap-2 text-outline text-xs">

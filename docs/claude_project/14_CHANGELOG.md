@@ -8,6 +8,10 @@
 
 ---
 
+## 2026-12-12 — Event page copy fixes, honesty cleanups, chat-panel error root-caused (TASK GOLIVE-FIX1, `apps/web`, `this commit`)
+
+- Removed internal classifier text from the event page, renamed "Predicted"→"Assessed" and "Full Analyst Briefing"→"Full Briefing", fixed a false "server problem" message on the per-signal chat panel (a concurrent auth-token-refresh race), and corrected `/status`, `/privacy`, `/accuracy`, and a fake version label. See `docs/brain/LIVE_TODO.md` for full detail.
+
 ## 2026-12-12 — EIA weekly job reports a short database error instead of a whole HTML page (TASK BREAKER-CAL Part 3, `apps/backend`, `this commit`)
 
 Full detail: `docs/brain/LIVE_TODO.md`.

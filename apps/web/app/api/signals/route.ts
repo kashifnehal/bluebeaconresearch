@@ -10,7 +10,6 @@ import {
   encodeArchiveCursor,
   parseArchiveDayBound,
 } from "@/lib/signal-archive";
-import { loadMediaImpactCaveats } from "@/lib/media-impact-watchlist";
 import { parseEventCategory, parseNovelty, parseSourceConfirmation } from "@/lib/market-impact-assessment";
 import { sortByRelevance } from "@/lib/signal-relevance-rank";
 import { searchWindowAgreement } from "@/lib/search-window";
@@ -667,7 +666,6 @@ async function handleGet(
     }
 
     const rows = (data ?? []) as SignalRow[];
-    const mediaImpactCaveats = await loadMediaImpactCaveats(supabase);
 
     // Batch-fetch event dates from raw_events for all signals that have raw_event_ids
     const allRawEventIds = rows
@@ -714,9 +712,6 @@ async function handleGet(
         isBreaking: r.is_breaking ?? false,
         isActive: r.is_active ?? true,
         mediaImpactEntity: r.media_impact_entity ?? null,
-        mediaImpactCaveat: r.media_impact_entity
-          ? (mediaImpactCaveats.get(r.media_impact_entity) ?? null)
-          : null,
         eventCategory: parseEventCategory(r.event_category),
         marketMechanism:
           typeof r.market_mechanism === "string" && r.market_mechanism.trim()

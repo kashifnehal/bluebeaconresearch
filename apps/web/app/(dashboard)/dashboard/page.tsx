@@ -760,7 +760,6 @@ export default function DashboardPage() {
                       <SeverityBadge score={featured.severity} />
                       <MediaImpactTag
                         entity={featured.mediaImpactEntity}
-                        caveat={featured.mediaImpactCaveat}
                       />
                       <span
                         className="text-[12px] md:text-[11px]"
@@ -972,7 +971,6 @@ export default function DashboardPage() {
                           </span>
                           <MediaImpactTag
                             entity={secondaryA.mediaImpactEntity}
-                            caveat={secondaryA.mediaImpactCaveat}
                           />
                         </div>
                         <span
@@ -1080,7 +1078,6 @@ export default function DashboardPage() {
                           </span>
                           <MediaImpactTag
                             entity={secondaryB.mediaImpactEntity}
-                            caveat={secondaryB.mediaImpactCaveat}
                           />
                         </div>
                         <span
@@ -1298,7 +1295,6 @@ export default function DashboardPage() {
                           />
                           <MediaImpactTag
                             entity={item.mediaImpactEntity}
-                            caveat={item.mediaImpactCaveat}
                           />
                         </div>
 

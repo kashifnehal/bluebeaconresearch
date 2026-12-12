@@ -100,7 +100,6 @@ export interface Signal {
   // #142 — matched media_impact_watchlist.entity_name, or null. Describes a
   // sourced historical reaction pattern, not a forecast.
   mediaImpactEntity?: string | null;
-  mediaImpactCaveat?: string | null;
   // #141/#143 — materiality-gate fields the UI now reads. Null on pre-gate
   // rows and on heuristic classifications that never computed them.
   eventCategory?: EventCategory | null;

@@ -2,6 +2,8 @@
 
 > **📍 Doc status — live status banners as of 2026-11-24 (TASK NQW3-FILTER1 complete, Parts 1-10 — see the banner immediately below).**
 
+> ⚠️ NEW 2026-12-12 (TASK GOLIVE-FIX1 Part 1, `apps/web` only, `this commit`) — event page no longer shows internal classifier text, "Predicted" is now "Assessed", "Full Analyst Briefing" is now "Full Briefing", and the per-signal chat panel's false "server problem" message on load is root-caused and fixed (a concurrent auth-token-refresh race). Full detail: `docs/brain/LIVE_TODO.md`.
+
 > ⚠️ NEW 2026-12-12 (TASK BREAKER-CAL Part 3, `apps/backend` only, `this commit`) — the EIA weekly job's database-error text is now short and readable during an outage. Full detail: `docs/brain/LIVE_TODO.md`.
 
 > ⚠️ NEW 2026-12-12 (TASK BREAKER-CAL Part 2, `apps/backend` + `apps/web` data, `this commit`) — the economic calendar now has USDA WASDE through March 2027, NASS Crop Production Annual Summary and Grain Stocks on Jan 12, 2027, and EIA weekly through Jan 27, 2027, each read off the official page. Full detail: `docs/brain/LIVE_TODO.md`.

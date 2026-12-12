@@ -36,7 +36,6 @@ function fixture(overrides: Partial<EventHeroProps> = {}): EventHeroProps {
     severity: 8,
     country: "Yemen",
     mediaImpactEntity: null,
-    mediaImpactCaveat: null,
     sourcesCount: 2,
     createdAt: "2026-11-01T12:00:00.000Z",
     updatedAt: "2026-11-01T12:00:00.000Z",
@@ -258,6 +257,22 @@ async function main() {
     try {
       assert.match(html, />8</);
       assert.match(html, /Yemen/);
+    } finally {
+      await act(async () => root.unmount());
+    }
+  });
+
+  await runTest("media-impact entity renders no internal caveat/classifier instruction text", async () => {
+    const { html, root } = await renderElement(
+      document,
+      createElement(EventHero, fixture({ mediaImpactEntity: "FOMC" })),
+    );
+    try {
+      assert.match(html, /\[Media-Impact\]/);
+      assert.match(html, /Historical pattern only — not a forecast/);
+      assert.doesNotMatch(html, /is_preview/);
+      assert.doesNotMatch(html, /week ahead/);
+      assert.doesNotMatch(html, /\bgate\b/);
     } finally {
       await act(async () => root.unmount());
     }

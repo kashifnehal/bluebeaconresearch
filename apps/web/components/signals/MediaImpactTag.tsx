@@ -8,18 +8,14 @@
  */
 export function MediaImpactTag({
   entity,
-  caveat,
   expanded = false,
 }: {
   entity?: string | null;
-  caveat?: string | null;
   expanded?: boolean;
 }) {
   if (!entity) return null;
 
-  const short =
-    (caveat && caveat.trim()) ||
-    "Sourced historical reaction pattern for this communicator.";
+  const short = "Sourced historical reaction pattern for this communicator.";
   const hover = `${entity}: ${short} Historical pattern only — not a forecast.`;
 
   return (

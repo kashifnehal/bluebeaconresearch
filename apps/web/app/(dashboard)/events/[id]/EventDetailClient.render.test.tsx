@@ -67,7 +67,6 @@ function fakeSignal(): Signal {
     isActive: true,
     classificationMethod: null,
     mediaImpactEntity: null,
-    mediaImpactCaveat: null,
     eventCategory: null,
     marketMechanism: null,
     isPreview: false,

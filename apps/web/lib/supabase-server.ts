@@ -147,28 +147,27 @@ export async function getRouteSupabaseClients(options?: {
 
 export async function createClient() {
   const cookieStore = await cookies();
+  const allCookies = cookieStore.getAll();
 
   const supabaseUrl = getSupabaseAuthUrl();
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey) {
-    // Return a proxy or a dummy client that fails gracefully, but here we 
-    // want to avoid a 500. Next.js will likely crash anyway if we use this client
-    // without a URL, so we throw a descriptive error or return null.
-    // In many cases, returning null and letting the component handle it is safer.
     throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY environment variables.");
   }
 
-  return createServerClient(
-    supabaseUrl,
-    supabaseKey,
-    {
+  // Same concurrent-refresh fix as getRouteSupabaseClients above (HEALTH-3
+  // Part 1, 2026-12-12): callers sharing byte-identical auth cookies share one
+  // GoTrueClient instance instead of each minting their own, so one in-flight
+  // token refresh is reused instead of each caller racing GoTrue and getting
+  // back a 409 "Too many concurrent token refresh requests" for the losers.
+  return getCachedAuthClient(authCookieCacheKey(allCookies), () =>
+    createServerClient(supabaseUrl, supabaseKey, {
       cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value;
-        },
+        getAll: () => allCookies,
+        setAll: () => {},
       },
-    },
+    }),
   );
 }
 

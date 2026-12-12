@@ -10,6 +10,10 @@ This document records historic development milestones, schema evolutions, featur
 
 ## Milestone Evolution & Historical Log
 
+## 2026-12-12 — Event page copy/privacy fixes + chat-panel false server-error root-caused and fixed (TASK GOLIVE-FIX1 Part 1, `apps/web`, `this commit`)
+
+- Removed the internal media-impact caveat text from both signals API responses and the event hero; "Predicted"→"Assessed"; "Full Analyst Briefing"→"Full Briefing". Root-caused "Ask about this signal" showing a false server-problem message on load to a concurrent-token-refresh race in `createClient()` (`lib/supabase-server.ts`), the one caller TASK HEALTH-3 Part 1's dedup fix didn't cover — now fixed the same way. See `LIVE_TODO.md` for detail.
+
 ## 2026-12-12 — EIA weekly job: upsert error text shortened with describeError() (TASK BREAKER-CAL Part 3, `apps/backend`, `this commit`)
 
 - `eia-weekly.ts` throws `redactUrl(describeError(error.message))`, so a Cloudflare 522 HTML page becomes "html error page (N chars) (Error code 522)". `cot-collector.ts:184` has the same raw-throw pattern and was left unchanged (report only). Checked: backend tsc 0, `npm test` exit 0.

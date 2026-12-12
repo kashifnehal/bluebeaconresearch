@@ -336,7 +336,6 @@ function makeDeps(
       if (timing) timing.timedOut = false;
       return { USOIL: [] };
     },
-    loadMediaImpactCaveats: async () => new Map<string, string>(),
     optionalReadBudgetMs: options?.optionalReadBudgetMs,
   };
 }

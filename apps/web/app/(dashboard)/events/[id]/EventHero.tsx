@@ -25,7 +25,6 @@ export type EventHeroProps = {
   severity: number;
   country: string | null;
   mediaImpactEntity: string | null;
-  mediaImpactCaveat: string | null;
   sourcesCount: number;
   createdAt: string;
   updatedAt?: string | null;
@@ -49,7 +48,6 @@ export function EventHero({
   severity,
   country,
   mediaImpactEntity,
-  mediaImpactCaveat,
   sourcesCount,
   createdAt,
   updatedAt,
@@ -87,7 +85,7 @@ export function EventHero({
             </span>
           </div>
           <SeverityBadge score={severity} />
-          <MediaImpactTag entity={mediaImpactEntity} caveat={mediaImpactCaveat} expanded />
+          <MediaImpactTag entity={mediaImpactEntity} expanded />
         </div>
 
         <h1 className="text-3xl leading-[1.05] mb-4 md:text-5xl md:leading-[0.9] md:mb-8 font-black text-text-primary tracking-tighter">

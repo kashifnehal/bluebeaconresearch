@@ -340,7 +340,7 @@ export function EventDetailClient({ data }: { data: EventDetailResponse }) {
                   className="text-[12px] md:text-[11px] font-black uppercase tracking-[0.2em] text-accent mb-4"
                   style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                 >
-                  Full Analyst Briefing
+                  Full Briefing
                 </div>
                 {signal.aiAnalysis ? (
                   <div className="text-base text-text-secondary leading-relaxed [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5 [&_p+p]:mt-4">
@@ -417,7 +417,7 @@ export function EventDetailClient({ data }: { data: EventDetailResponse }) {
               )}
 
               {/* #111 (frontend half) — chat panel, below the existing
-                 Full Analyst Briefing / Impact Breakdown sections above.
+                 Full Briefing / Impact Breakdown sections above.
                  Does not touch or restyle those sections. */}
               <SignalChatPanel signalId={signal.id} classificationMethod={signal.classificationMethod} />
             </div>

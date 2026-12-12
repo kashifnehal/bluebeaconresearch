@@ -247,7 +247,7 @@ export function emptyBriefingCopy(
   }
   return {
     kind: "severity_gated",
-    text: `Full analyst briefings are generated for our highest-severity signals. This signal is Severity ${severity} — see the summary and sources above for the full picture.`,
+    text: `Full briefings are generated for our highest-severity signals. This signal is Severity ${severity} — see the summary and sources above for the full picture.`,
   };
 }
 

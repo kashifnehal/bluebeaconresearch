@@ -90,8 +90,6 @@ runTest("media-impact tag is reused inline when mediaImpactEntity is set", () =>
         marketMechanism: "Official production guidance can reprice crude.",
         commodityImpacts: [{ asset: "USOIL", direction: "volatile", confidence: 0.7 }],
         mediaImpactEntity: "OPEC",
-        mediaImpactCaveat:
-          "Official OPEC statements have historically REDUCED oil volatility (stabilizing/reassuring), not spiked it.",
       }),
     }),
   );
@@ -499,6 +497,32 @@ async function ownOutcomeTests() {
       });
     }
   });
+
+  await clientRunTest(
+    "commodity chip reads 'Assessed', never 'Predicted', and leaks no media-impact caveat text",
+    async () => {
+      const { html, root } = await renderElement(
+        clientDocument,
+        createElement(MarketImpactAssessment, {
+          signal: baseSignal({
+            marketMechanism: "Official production guidance can reprice crude.",
+            commodityImpacts: [{ asset: "USOIL", direction: "volatile", confidence: 0.7 }],
+            mediaImpactEntity: "OPEC",
+          }),
+        }),
+      );
+      try {
+        const text = clientVisibleText(html);
+        assert.match(text, /Assessed/);
+        assert.equal(/Predicted/.test(text), false);
+        assert.equal(/is_preview|week ahead/.test(html), false);
+      } finally {
+        await act(async () => {
+          root.unmount();
+        });
+      }
+    },
+  );
 }
 
 void ownOutcomeTests();

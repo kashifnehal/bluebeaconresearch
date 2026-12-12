@@ -230,7 +230,7 @@ export function MarketImpactAssessment({
                         direction={c.direction}
                         confidence={c.confidence}
                         size="md"
-                        label="Predicted"
+                        label="Assessed"
                         directionShown={c.direction_shown}
                         impactChannel={signal.impactChannel}
                       />
@@ -338,7 +338,6 @@ export function MarketImpactAssessment({
         <Part label="Media-Impact tag">
           <MediaImpactTag
             entity={signal.mediaImpactEntity}
-            caveat={signal.mediaImpactCaveat}
             expanded
           />
         </Part>

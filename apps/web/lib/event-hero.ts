@@ -1,5 +1,4 @@
 import { getRouteSupabaseClients } from "@/lib/supabase-server";
-import { loadMediaImpactCaveats } from "@/lib/media-impact-watchlist";
 import { serverTimingEnabled } from "@/lib/server-timing";
 import {
   buildEventSources,
@@ -41,7 +40,6 @@ type SignalHeroRow = {
 export function toEventHeroProps(
   row: SignalHeroRow,
   rawEvents: RawEventRow[],
-  mediaImpactCaveat: string | null,
 ): EventHeroProps {
   const sources = buildEventSources(rawEvents);
   const clock = computeFirstReportInfo(rawEvents, row.event_date);
@@ -56,7 +54,6 @@ export function toEventHeroProps(
     severity: row.severity,
     country: row.country,
     mediaImpactEntity: entity,
-    mediaImpactCaveat: entity ? mediaImpactCaveat : null,
     sourcesCount: row.sources_count ?? 1,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -107,16 +104,9 @@ export async function loadEventHero(id: string): Promise<EventHeroLoad> {
     }
   }
 
-  let caveat: string | null = null;
-  const entity = row.media_impact_entity?.trim();
-  if (entity) {
-    const caveats = await loadMediaImpactCaveats(clients.supabase);
-    caveat = caveats.get(entity) ?? null;
-  }
-
   return {
     status: "ok",
-    hero: toEventHeroProps(row, rawEvents, caveat),
+    hero: toEventHeroProps(row, rawEvents),
     signalRowMs: ms(),
   };
 }

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import { GET } from "./route";
-import { setMediaImpactCaveatCacheForTests } from "@/lib/media-impact-watchlist";
 
 function runTest(name: string, fn: () => Promise<void> | void) {
   return Promise.resolve()
@@ -117,7 +116,6 @@ async function main() {
   await runTest(
     "default view: response shape is unchanged, columns are explicit (not '*'), and count is opt-in",
     async () => {
-      setMediaImpactCaveatCacheForTests(new Map());
       const selectCalls: SelectCall[] = [];
       const res = await GET(
         new NextRequest("https://app.example.com/api/signals?x=default-view-test"),
@@ -151,7 +149,6 @@ async function main() {
   await runTest(
     "explicit window=24h view: response shape is unchanged (no resolvedWindow/justIn)",
     async () => {
-      setMediaImpactCaveatCacheForTests(new Map());
       const selectCalls: SelectCall[] = [];
       const res = await GET(
         new NextRequest("https://app.example.com/api/signals?window=24h&x=window-view-test"),
