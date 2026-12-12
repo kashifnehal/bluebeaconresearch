@@ -10,6 +10,10 @@ This document records historic development milestones, schema evolutions, featur
 
 ## Milestone Evolution & Historical Log
 
+## 2026-12-13 — cot-collector error text shortened, Dec 2026 EIA calendar rows re-checked (TASK NODATA-CONF-F1 Part 4, `apps/backend` + both calendar JSON copies, `this commit`)
+
+- `cot-collector.ts`'s `cot_positions` upsert-error throw now runs through `describeError()`, same fix as `eia-weekly.ts` (a Cloudflare 522 HTML page now throws a short message under 300 chars, not the whole page). Re-opened `eia.gov/petroleum/supply/weekly/schedule.php`: no December 2026 exception listed (table jumps Nov 6, 2026 → Jan 15, 2027). Both calendar JSON copies' Dec 23/30 EIA rows' `timeNote` updated to say so as of 2026-12-13; `scheduleStatus`/`lastCheckedAt` left unchanged per task scope. See `LIVE_TODO.md` for detail.
+
 ## 2026-12-12 — "Ask about this signal" availability decided server-side (TASK NODATA-CONF-F1 Part 3, `apps/web`, `this commit`)
 
 - Chat BFF route now exports `isSignalChatAvailable()` and returns `404 { available: false }` (no error log) instead of a logged `500 config_error` when `API_URL` is unset. The event page's server component (`EventDetailRest.tsx`) uses the same check to decide whether `SignalChatPanel` renders at all, so visitors no longer see a false "server problem" state. No env var added/renamed. See `LIVE_TODO.md` for detail.

@@ -2,6 +2,8 @@
 
 > **📍 Doc status — live status banners as of 2026-11-24 (TASK NQW3-FILTER1 complete, Parts 1-10 — see the banner immediately below).**
 
+> ⚠️ NEW 2026-12-13 (TASK NODATA-CONF-F1 Part 4, `apps/backend` + both calendar JSON copies, `this commit`) — `cot-collector.ts`'s upsert-error throw now runs through `describeError()` (same fix as `eia-weekly.ts`). Dec 23/30, 2026 EIA calendar rows re-checked against eia.gov; still no exception, `timeNote` updated to say so as of the check date. Full detail: `docs/brain/LIVE_TODO.md`.
+
 > ⚠️ NEW 2026-12-12 (TASK NODATA-CONF-F1 Part 3, `apps/web` only, `this commit`) — "Ask about this signal" availability is now decided server-side: when `API_URL` is unset, the chat route returns `404 { available: false }` (no error log, was a logged 500) and the event page's server component doesn't render the panel at all. No env var added or renamed. Full detail: `docs/brain/LIVE_TODO.md`.
 
 > ⚠️ NEW 2026-12-12 (TASK NODATA-CONF-F1 Part 2, `apps/web` + `apps/backend`, `this commit`) — No raw confidence percent shown anywhere in the UI (ADR 050/D54): removed from the homepage card, dashboard featured card, and `SignalQuickView`'s preview drawer. Chip aria-labels (screen-reader only) and the confidence value in APIs/types are unchanged. Help FAQ answer rewritten to match. Full detail: `docs/brain/LIVE_TODO.md`.

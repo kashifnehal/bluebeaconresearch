@@ -2,6 +2,7 @@ import axios from "axios";
 
 import { getSupabaseAdmin } from "../clients/supabase.js";
 import { COT_CONTRACT_BY_CODE, cotContractCodes } from "../lib/cot-contracts.js";
+import { describeError } from "../lib/safe-error-text.js";
 
 export const COT_DATASET_URL = "https://publicreporting.cftc.gov/resource/72hh-3qpy.json";
 export const COT_USER_AGENT = "Blue Beacon Research (https://bluebeaconresearch.com)";
@@ -181,7 +182,7 @@ export async function runCotCollectorOnce(deps: CotCollectorDeps = {}): Promise<
       }
       return { ok: true, fetched: asObjectRows(payload).length, upserted: 0, skipped: "missing_table" };
     }
-    if (error) throw new Error(error.message ?? "cot_positions upsert failed");
+    if (error) throw new Error(error.message ? describeError(error.message) : "cot_positions upsert failed");
     upserted += chunk.length;
   }
 
