@@ -8,6 +8,10 @@
 
 ---
 
+## 2026-12-12 — EIA weekly job reports a short database error instead of a whole HTML page (TASK BREAKER-CAL Part 3, `apps/backend`, `this commit`)
+
+Full detail: `docs/brain/LIVE_TODO.md`.
+
 ## 2026-12-12 — Economic calendar gains USDA, NASS and EIA dates for January–March 2027 (TASK BREAKER-CAL Part 2, `apps/backend` + `apps/web`, `this commit`)
 
 Each date was read off the official page that day. Full detail: `docs/brain/LIVE_TODO.md`.

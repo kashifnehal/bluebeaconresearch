@@ -2,6 +2,8 @@
 
 > **📍 Doc status — live numbered-ticket queue as of 2026-11-17.** Per-commit evidence: `docs/brain/LIVE_TODO.md`. `claude/23_TODO.md` is not in this repo.
 
+> ⚠️ UPDATED 2026-12-12 — EIA weekly job: short error text on upsert failure (`this commit`). No prior numbered backlog line. The same pattern remains in the COT collector (report only). Full detail: `docs/brain/LIVE_TODO.md`.
+
 > ⚠️ UPDATED 2026-12-12 — Economic calendar: January–March 2027 USDA/NASS/EIA rows added (`this commit`). No prior numbered backlog line. Full detail: `docs/brain/LIVE_TODO.md`.
 
 > ⚠️ UPDATED 2026-12-12 — Anthropic credit-balance breaker: 4-hour re-check and quiet paused logs shipped on `apps/backend` (`this commit`). No prior numbered backlog line. Full detail: `docs/brain/LIVE_TODO.md`.

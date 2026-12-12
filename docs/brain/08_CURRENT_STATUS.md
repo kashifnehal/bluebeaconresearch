@@ -4,6 +4,8 @@
 
 Last updated: 2026-11-24 (TASK NQW3-FILTER1 complete, Parts 1-10 — oil direction-label review + exclude-word fix, all new behavior off by default)
 
+> ⚠️ NEW 2026-12-12 (TASK BREAKER-CAL Part 3, `apps/backend` only, `this commit`) — `eia-weekly.ts` upsert failures now throw a short `describeError()` message ("html error page (N chars) (Error code 522)") instead of a whole Cloudflare HTML page. `cot-collector.ts:184` still throws the raw message (not changed). See `LIVE_TODO.md`.
+
 > ⚠️ NEW 2026-12-12 (TASK BREAKER-CAL Part 2, `apps/backend` + `apps/web` data, `this commit`) — `economic-calendar.json` (both copies) gains 9 rows: USDA WASDE Jan 12 / Feb 10 / Mar 10, 2027; NASS Crop Production Annual Summary and Grain Stocks Jan 12, 2027; EIA weekly Jan 6 / 13 / 21 (Thu, MLK Day shift) / 27, 2027. EIA now runs through 2027-01-27. Still no 2027 IEA/OPEC/RBI/ONS/ABS rows. See `LIVE_TODO.md`.
 
 > ⚠️ NEW 2026-12-12 (TASK BREAKER-CAL Part 1, `apps/backend` only, `this commit`) — the credit-balance breaker now uses one 4-hour value (`ACCOUNT_LIMIT_RECHECK_MS`, founder choice 2026-12-12) for the no-date pause, the dated-pause cap and the probe interval; paused-state log lines print at most once per 4 hours. Classification has been on the heuristic fallback since 2026-12-04 (credit balance too low). The breaker is in process memory: after credit is added, restart the Railway workers service to resume at once, otherwise the first live call can wait up to 4 hours. See `LIVE_TODO.md`.

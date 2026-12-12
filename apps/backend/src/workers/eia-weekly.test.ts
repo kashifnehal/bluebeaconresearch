@@ -339,4 +339,31 @@ await runTest("at most 6 fetch calls per run even when every call fails", async 
   assert.ok(calls <= 6, `expected at most 6 fetch calls, got ${calls}`);
 });
 
+await runTest("a Cloudflare 522 HTML page as the upsert error is thrown as a short message with the error code", async () => {
+  const cloudflare522 =
+    '<!DOCTYPE html>\n<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->\n<html lang="en-US">\n<head>\n<title>example.supabase.co | 522: Connection timed out</title>\n' +
+    '<meta charset="UTF-8" />\n<link rel="stylesheet" id="cf_styles-css" href="/cdn-cgi/styles/main.css" />\n</head>\n<body>\n<div id="cf-wrapper">\n' +
+    '<h1><span class="cf-error-type">Connection timed out</span> <span class="code-label">Error code 522</span></h1>\n' +
+    '<div class="cf-section">Visit <a href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_522">cloudflare.com</a> for more information.</div>\n' +
+    "x".repeat(4000) +
+    "\n</div>\n</body>\n</html>";
+  const { fakeSupabase } = makeSupabase({ message: cloudflare522 });
+  let thrown: unknown;
+  try {
+    await runEiaWeeklyOnce({
+      apiKey: "test-key",
+      sleep: noopSleep,
+      supabase: fakeSupabase,
+      fetchEia: async (url: string) => (url.includes("facet/series") ? GAS_FACET_NONE : PETROLEUM_FIXTURE),
+    });
+  } catch (err) {
+    thrown = err;
+  }
+  assert.ok(thrown instanceof Error, "the upsert error must still be thrown as an Error");
+  const message = (thrown as Error).message;
+  assert.ok(message.includes("Error code 522"), message);
+  assert.ok(message.length <= 300, `message is ${message.length} chars`);
+  assert.ok(!message.includes("<html"), message);
+});
+
 if (failed) process.exit(1);

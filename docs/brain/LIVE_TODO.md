@@ -3,6 +3,14 @@
 Status icons: 🔴 blocking · 🟡 ready · ⚪ not started · 🤔 needs founder decision · ✅ done, verified.
 [founder-led] = founder's own action, no engineering needed.
 
+## ✅ TASK BREAKER-CAL Part 3 — EIA weekly job throws a short error instead of a whole HTML page, `apps/backend`, 2026-12-12, `this commit`
+
+- Fact (Sentry, read 2026-12-12): on 2026-12-11 15:31 UTC, during a 30-minute database outage, `apps/backend/src/workers/eia-weekly.ts` threw the `economic_event_values` upsert error whose message was a whole Cloudflare "522: Connection timed out" HTML page (15 such events since 2026-10-30).
+- Fix: the throw now runs the message through `describeError()` (`lib/safe-error-text.ts`) before `redactUrl()`, so an HTML page becomes "html error page (N chars) (Error code 522)" and any message is capped at 300 chars; URLs/keys are still redacted. Thrown type (`Error`) and return shape are unchanged; a missing message still throws "economic_event_values upsert failed".
+- Report only, not changed: `git grep -n "throw new Error(.*error.message" -- apps/backend/src/workers` also matches `apps/backend/src/workers/cot-collector.ts:184` (`cot_positions` upsert), which can still throw a raw HTML page.
+- Test: `eia-weekly.test.ts` +1 case (mocked upsert error = Cloudflare 522 HTML page → thrown message contains "Error code 522", ≤300 chars, no `<html`). `npx tsc --noEmit` exit 0; `npm test` exit 0 (845 ✔).
+- Docs: this entry; `08_CURRENT_STATUS.md` and `14_CHANGELOG.md` in both trees; `docs/claude_project/09_BACKLOG.md`. Skipped `05_API`/`04_DATABASE`/`06_COMPONENTS`/`18_AI_ENGINE`/`10_DECISIONS` (no route, table, component, prompt or standing rule).
+
 ## ✅ TASK BREAKER-CAL Part 2 — economic calendar: January–March 2027 USDA/NASS/EIA rows, `apps/backend` + `apps/web` data, 2026-12-12, `this commit`
 
 - 9 rows added to `apps/backend/src/data/economic-calendar.json` and `apps/web/data/economic-calendar.json` (byte-identical, `cmp` silent), each read off its official page on 2026-12-12 (`lastCheckedAt` 2026-12-12):

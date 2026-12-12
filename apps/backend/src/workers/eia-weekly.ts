@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "../clients/supabase.js";
+import { describeError } from "../lib/safe-error-text.js";
 
 export const EIA_BASE_URL = "https://api.eia.gov/v2";
 export const EIA_TIMEOUT_MS = 15_000;
@@ -323,7 +324,15 @@ export async function runEiaWeeklyOnce(deps: EiaCollectorDeps = {}): Promise<Eia
     }
     return { ok: true, fetched, upserted: 0, dropped, skipped: "missing_table", gasSeriesId };
   }
-  if (error) throw new Error(redactUrl(error.message ?? "economic_event_values upsert failed"));
+  // 2026-12-12: during a 2026-12-11 database outage the upsert error message
+  // was a whole Cloudflare "522: Connection timed out" HTML page. describeError()
+  // shortens an HTML page to "html error page (N chars) (Error code 522)" and caps
+  // any message at 300 chars; redactUrl() still runs so no URL or key leaks.
+  if (error) {
+    throw new Error(
+      redactUrl(error.message ? describeError(error.message) : "economic_event_values upsert failed"),
+    );
+  }
 
   return { ok: true, fetched, upserted: rows.length, dropped, gasSeriesId };
 }

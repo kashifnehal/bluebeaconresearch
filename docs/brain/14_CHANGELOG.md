@@ -10,6 +10,10 @@ This document records historic development milestones, schema evolutions, featur
 
 ## Milestone Evolution & Historical Log
 
+## 2026-12-12 — EIA weekly job: upsert error text shortened with describeError() (TASK BREAKER-CAL Part 3, `apps/backend`, `this commit`)
+
+- `eia-weekly.ts` throws `redactUrl(describeError(error.message))`, so a Cloudflare 522 HTML page becomes "html error page (N chars) (Error code 522)". `cot-collector.ts:184` has the same raw-throw pattern and was left unchanged (report only). Checked: backend tsc 0, `npm test` exit 0.
+
 ## 2026-12-12 — Economic calendar: USDA WASDE Jan–Mar 2027, NASS Crop Production Annual Summary + Grain Stocks Jan 12 2027, EIA weekly through Jan 27 2027 (TASK BREAKER-CAL Part 2, `apps/backend` + `apps/web`, `this commit`)
 
 - 9 rows read off usda.gov's WASDE page, NASS's January 2027 calendar page and eia.gov's schedule page on 2026-12-12 (Jan 21 is the listed MLK Day Thursday shift). Both JSON copies byte-identical. Events stable-sorted by date. Checked: web tsc/test/build exit 0, backend test exit 0, Playwright 9/9 rows on `/calendar`.
