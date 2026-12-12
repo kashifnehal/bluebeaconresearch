@@ -22,3 +22,16 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm type-check
+      - run: pnpm --filter web test
+      - run: pnpm --filter web build
+      - name: Backend tests
+        # Non-secret placeholder values only — a module loaded by several test
+        # files calls getSupabaseAdmin() at import time, which throws if these
+        # are unset. SUPABASE_URL matches the fallback supabase-restart.test.ts
+        # already uses when the var is unset; SUPABASE_SERVICE_ROLE_KEY matches
+        # the one apps/backend/package.json's own test script already sets
+        # inline for alert-dispatcher.test.ts. No real key, no GitHub secret.
+        env:
+          SUPABASE_URL: https://abcdefghijkl.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: test-supabase-role-key
+        run: cd apps/backend && npm test

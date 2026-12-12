@@ -2,6 +2,8 @@
 
 > **📍 Doc status — topic/historical file.** Live status: `docs/brain/08_CURRENT_STATUS.md`. `claude/23_TODO.md` is not in this repo. Fastify `/docs` is not a public portal.
 
+> ⚠️ NEW 2026-12-12 (TASK GOLIVE-FIX1 Part 3, `.github/workflows/ci.yml`, `this commit`) — CI now also runs `pnpm --filter web test`, `pnpm --filter web build`, and `cd apps/backend && npm test` (not just `pnpm type-check`). The backend step sets two non-secret placeholder env vars so `getEnv()` doesn't throw; no real key or GitHub secret added. Full detail: `docs/brain/LIVE_TODO.md`.
+
 This document provides a guide to infrastructure hosting, CI/CD deployment pipelines, required secrets, environment variable configurations, and external API service dependencies.
 
 ---
