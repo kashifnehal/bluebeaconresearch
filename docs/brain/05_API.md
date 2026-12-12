@@ -331,34 +331,19 @@ This document details every REST endpoint in `apps/backend/src/routes`, includin
 
 ---
 
-### 2.3 Backtesting Suite Endpoint
+### 2.3 Backtesting Endpoint (corrected 2026-12-12, TASK NODATA-CONF-F1 Part 1 — this section previously described a route/response shape that was never actually built)
 
-#### `POST /api/backtesting/run`
+#### `POST /api/backtesting` (`apps/web`) and `POST /` (`apps/backend/src/routes/backtesting.ts`, mounted under `/v1/backtesting`)
 
-- **Description**: Executes historical signal backtest against commodity price action.
-- **Auth**: Required (`Analyst`, `Pro`, or `API` tier required).
-- **Request Body**:
+- **Description**: No real backtest engine exists (backlog #171). Both routes validate the request body (`eventType`, `region`, `commodity`, `horizon`, optional `from`/`to`) and always return `{ "results": [], "available": false }` — never invented numbers. Before 2026-12-12 both routes returned a `mockResult()`-generated object (`Math.sin`-based fake points/stats, `isDemo: true`); that generator is deleted, not just hidden.
+- **Auth**: web route: none, rate-limited only (`rateLimitOrPass`). backend route: none at the route level (see `apps/backend/src/routes/backtesting.ts`).
+- **Request body** (both routes, identical zod schema):
   ```json
-  {
-    "symbol": "USOIL",
-    "startDate": "2025-01-01",
-    "endDate": "2026-08-01",
-    "minSeverity": 7,
-    "holdingPeriodHours": 48
-  }
+  { "eventType": "Coup", "region": "africa", "commodity": "XAUUSD", "horizon": "24hr", "from": "2015-01-01", "to": "2026-12-12" }
   ```
-- **Response `200 OK`**:
+- **Response `200 OK`** (both routes):
   ```json
-  {
-    "sharpeRatio": 1.84,
-    "winRatePct": 68.5,
-    "totalTrades": 42,
-    "maxDrawdownPct": -4.2,
-    "equityCurve": [
-      { "date": "2025-01-02", "value": 10000 },
-      { "date": "2025-01-03", "value": 10450 }
-    ]
-  }
+  { "results": [], "available": false }
   ```
 
 ---

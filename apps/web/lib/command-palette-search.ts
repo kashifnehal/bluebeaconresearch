@@ -88,21 +88,6 @@ export const STATIC_PAGES: StaticPage[] = [
     ],
   },
   {
-    label: "Backtesting Lab",
-    href: "/backtesting",
-    icon: "science",
-    keywords: [
-      "backtest",
-      "backtesting",
-      "historical",
-      "scenario",
-      "backtest lab",
-      "accuracy",
-      "test",
-      "simulation",
-    ],
-  },
-  {
     label: "Settings",
     href: "/settings",
     icon: "settings",

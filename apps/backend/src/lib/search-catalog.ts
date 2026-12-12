@@ -140,17 +140,6 @@ export const SEARCH_PAGE_ENTRIES: SearchCatalogEntry[] = [
     sourceKind: "page",
   },
   {
-    contentKey: "page:/backtesting",
-    title: "Backtesting Lab",
-    url: "/backtesting",
-    content: [
-      "Backtesting Lab. Scenario Research. Backtesting. backtest lab. accuracy. test. simulation.",
-      "Analyze historical market volatility markers and validate predictive models against real-world geopolitical events.",
-      "You can also test how past events like this one moved markets in Backtesting.",
-    ].join(" "),
-    sourceKind: "page",
-  },
-  {
     contentKey: "page:/settings",
     title: "Settings",
     url: "/settings",

@@ -599,53 +599,17 @@ Remove from watchlist. Auth required.
 
 ---
 
-### 4.6 Backtesting
+### 4.6 Backtesting (corrected 2026-12-12, TASK NODATA-CONF-F1 Part 1 — this section previously described a route/response shape that was never actually built; see `docs/brain/05_API.md` §2.3 for full detail)
 
-#### POST /v1/backtesting
-Run or retrieve backtest. Auth required.
+#### POST /api/backtesting (`apps/web`) and POST /v1/backtesting (`apps/backend`)
+No real backtest engine exists (backlog #171). No auth gate; rate-limited on the web route. Request body: `eventType`, `region`, `commodity`, `horizon`, optional `from`/`to`.
 
-**Request body:**
+**Response 200 (always, both routes):**
 ```json
-{
-  "eventType": "naval_blockade",
-  "region": "middle-east",
-  "commodity": "USOIL",
-  "horizon": "24hr",
-  "dateFrom": "2015-01-01",
-  "dateTo": "2026-01-01"
-}
+{ "results": [], "available": false }
 ```
 
-**Response 200 (cache hit — instant):**
-```json
-{
-  "cacheHit": true,
-  "is_demo": false,
-  "total_events": 14,
-  "accuracy_pct": 71.4,
-  "avg_move_pct": 4.1,
-  "max_move_pct": 12.3,
-  "min_move_pct": -1.2,
-  "note": null,
-  "events": [
-    {
-      "date": "2023-12-18",
-      "country": "Yemen",
-      "title": "Houthi missile strike on tanker in Red Sea",
-      "price_at_signal": 74.20,
-      "price_at_horizon": 78.40,
-      "pct_change": 5.66,
-      "direction": "up",
-      "correct": true
-    }
-  ]
-}
-```
-
-**Response 200 (current — mock data):**
-Same schema but `is_demo: true` and `note: "Sample data — real backtesting coming in Beta"`
-
-**Cache key:** MD5 hash of all params. Cached 24 hours in backtest_cache table.
+Before 2026-12-12 both routes generated fake `Math.sin`-based numbers (`isDemo: true`) instead; that generator is deleted, not hidden. No cache, no `backtest_cache` table.
 
 ---
 

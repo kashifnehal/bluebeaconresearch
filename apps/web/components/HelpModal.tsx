@@ -125,7 +125,7 @@ export function HelpModal() {
               4. Backtesting & Historical Analysis
             </h3>
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed italic">
-              Disclaimer: Historical simulations and backtest models provided in the lab use historical geopolitical conflict markers to simulate potential commodity price impacts. Past performance indicators are illustrative.
+              Real historical backtesting isn&apos;t available yet. We don&apos;t show simulated or illustrative results.
             </p>
           </div>
 

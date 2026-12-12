@@ -16,7 +16,6 @@ const NAV: NavItem[] = [
   { href: "/calendar", label: "WEEK AHEAD", icon: "calendar_month" },
   { href: "/archive", label: "ARCHIVE", icon: "archive" },
   { href: "/watchlist", label: "WATCHLIST", icon: "visibility" },
-  { href: "/backtesting", label: "BACKTESTING", icon: "history" },
   { href: "/settings", label: "SETTINGS", icon: "settings" },
 ];
 

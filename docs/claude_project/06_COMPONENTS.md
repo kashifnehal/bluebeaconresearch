@@ -97,8 +97,8 @@ Sections:
   - Global Map → /map
   - Alerts → /alerts (+ red badge with unread count from useUIStore)
   - Watchlist → /watchlist
-  - Backtesting → /backtesting
   - Settings → /settings
+  (Backtesting removed from NAV 2026-12-12, TASK NODATA-CONF-F1 Part 1 — page still exists, just unlinked; see §"BacktestingPage" above)
 - Bottom section:
   - "Node: BB-ALPHA-09" text (cosmetic)
   - Help link → `/help` (#155 FAQ + feedback form)
@@ -201,7 +201,7 @@ Content (5 accordion sections):
 1. **Reading signal cards** — severity 1–10 explanation, confidence %, direction
 2. **Setting up Telegram alerts** — step by step: find @BlueBeaconBot → /connect [code]
 3. **Using the map** — click dots, Global Tension Index explanation
-4. **Backtesting** — how to use, disclaimer about demo data
+4. **Backtesting** — not available yet; no simulated/illustrative results shown (2026-12-12, TASK NODATA-CONF-F1 Part 1)
 5. **Help & feedback** — link to `/help` FAQ (#155)
 
 Close: X button or click outside overlay.
@@ -639,9 +639,9 @@ export default function PageName() {
 }
 ```
 
-### BacktestingPage (`apps/web/app/(dashboard)/backtesting/page.tsx` + `apps/web/app/api/backtesting/route.ts`) (2026-09-23, `4651f6c`; results UI disabled 2026-09-28, `18bde16`, #257)
+### BacktestingPage (`apps/web/app/(dashboard)/backtesting/page.tsx` + `apps/web/app/api/backtesting/route.ts`) (2026-09-23, `4651f6c`; results UI disabled 2026-09-28, `18bde16`, #257; mock data deleted 2026-12-12, TASK NODATA-CONF-F1 Part 1)
 
-Scenario simulator, not a real backtesting engine — no real historical dataset. **As of 2026-09-28 (#257), the results panel no longer renders at all:** the stats grid/chart-backed numbers/results table are gated behind an always-false `SHOW_DEMO_BACKTEST_RESULTS` flag (JSX kept, parked for #171, not deleted). Running a query now shows a plain honest-state card instead — "Real historical backtesting isn't available yet..." — no fabricated numbers of any kind. Query form (event/region/commodity/horizon, Popular Simulations cards) unchanged and functional. API's `mockResult()` (`Math.sin`-based demo points) and `isDemo: true` flag are untouched under the hood, marked `PARKED 2026-09-28`, but the UI never shows them. This supersedes the 2026-09-23 fix (`4651f6c`), which had removed a fabricated "GENESIS-X_V4" engine name/"15 years" claim and the hardcoded 71% `accuracyPct` stat but still rendered the remaining `Math.sin`-based numbers — that gap is what #257 closes. A real backtesting engine over real historical data is backlog #171, not yet started; lookahead-bias auditing is backlog #215, nothing to audit until #171 exists.
+Scenario simulator form (event/region/commodity/horizon, Popular Simulations cards) over a backtest engine that does not exist yet — backlog #171. **As of 2026-12-12 (TASK NODATA-CONF-F1 Part 1), the mock data is deleted, not just hidden:** both `apps/web/app/api/backtesting/route.ts` and `apps/backend/src/routes/backtesting.ts` had their `mockResult()`/`isDemo` removed and now return `{results: [], available: false}` unconditionally. The page's dead demo-results JSX (stats grid, results table, `SHOW_DEMO_BACKTEST_RESULTS` flag) is deleted too — running a query shows one line, "No backtest results are available yet." The "Backtesting Lab" link is removed from the homepage footer, `Sidebar.tsx`, and both web/backend command-palette catalogs; the page stays reachable by direct URL. This supersedes the 2026-09-28 (#257) and 2026-09-23 (`4651f6c`) fixes, which only hid the demo results behind a flag and removed the fabricated engine name/71% stat, leaving the generator itself live. Lookahead-bias auditing is backlog #215, nothing to audit until #171 exists.
 
 ### CalendarPage (`apps/web/app/(dashboard)/calendar/page.tsx`) (2026-09-25)
 

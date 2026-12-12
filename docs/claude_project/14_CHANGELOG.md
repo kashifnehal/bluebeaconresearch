@@ -8,6 +8,10 @@
 
 ---
 
+## 2026-12-12 — Backtesting Lab stops returning invented numbers, unlinked from nav (TASK NODATA-CONF-F1 Part 1, `apps/web` + `apps/backend`, `this commit`)
+
+- Both backtesting API routes' mock-data generators are deleted; they now return `{results: [], available: false}`. The `/backtesting` page shows only "No backtest results are available yet." — never a chart, table, or number. Removed the "Backtesting Lab" link from the homepage footer, sidebar nav, and command palette. See `docs/brain/LIVE_TODO.md` for full detail.
+
 ## 2026-12-12 — Event page copy fixes, honesty cleanups, chat-panel error root-caused (TASK GOLIVE-FIX1, `apps/web`, `this commit`)
 
 - Removed internal classifier text from the event page, renamed "Predicted"→"Assessed" and "Full Analyst Briefing"→"Full Briefing", fixed a false "server problem" message on the per-signal chat panel (a concurrent auth-token-refresh race), and corrected `/status`, `/privacy`, `/accuracy`, and a fake version label. See `docs/brain/LIVE_TODO.md` for full detail.

@@ -2,6 +2,8 @@
 
 > **📍 Doc status — live status banners as of 2026-11-24 (TASK NQW3-FILTER1 complete, Parts 1-10 — see the banner immediately below).**
 
+> ⚠️ NEW 2026-12-12 (TASK NODATA-CONF-F1 Part 1, `apps/web` + `apps/backend`, `this commit`) — Backtesting Lab no longer returns or shows invented numbers: both API routes' mock generators deleted, response is `{results: [], available: false}`, and the page shows only "No backtest results are available yet." The "Backtesting Lab" link is removed from the homepage footer, sidebar nav, and command palette (page still reachable by direct URL). Full detail: `docs/brain/LIVE_TODO.md`.
+
 > ⚠️ NEW 2026-12-12 (TASK GOLIVE-FIX1 Part 1, `apps/web` only, `this commit`) — event page no longer shows internal classifier text, "Predicted" is now "Assessed", "Full Analyst Briefing" is now "Full Briefing", and the per-signal chat panel's false "server problem" message on load is root-caused and fixed (a concurrent auth-token-refresh race). Full detail: `docs/brain/LIVE_TODO.md`.
 
 > ⚠️ NEW 2026-12-12 (TASK BREAKER-CAL Part 3, `apps/backend` only, `this commit`) — the EIA weekly job's database-error text is now short and readable during an outage. Full detail: `docs/brain/LIVE_TODO.md`.

@@ -10,6 +10,10 @@ This document records historic development milestones, schema evolutions, featur
 
 ## Milestone Evolution & Historical Log
 
+## 2026-12-12 — Backtesting Lab stops returning invented numbers, unlinked from nav (TASK NODATA-CONF-F1 Part 1, `apps/web` + `apps/backend`, `this commit`)
+
+- Deleted `mockResult()` from both `apps/web/app/api/backtesting/route.ts` and `apps/backend/src/routes/backtesting.ts`; both now return `{results: [], available: false}`. `/backtesting` page shows a single honest line, "No backtest results are available yet.", no chart/table/digit. Removed the "Backtesting Lab" link from the homepage footer, sidebar nav, and command-palette catalogs (web + backend). Repo-wide sweep for other invented/placeholder/forward-filled values found nothing else user-visible needing a fix. See `LIVE_TODO.md` for detail.
+
 ## 2026-12-12 — Honest /status Analysis row, fake version label removed, /privacy + /accuracy wording (TASK GOLIVE-FIX1 Part 2, `apps/web`, `this commit`)
 
 - `/status` "Analysis" row now reads Degraded when the newest anthropic service-health row is rate_limited/error, overriding the 6 h Claude-row count that could still read Operational during the credit-balance breaker's brief retry windows. Removed the invented "v2.4.0-STABLE" TopBar label. `/privacy` and `/accuracy` (title + chip, now "Method") wording fixes. See `LIVE_TODO.md` for detail.

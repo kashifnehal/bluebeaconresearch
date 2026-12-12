@@ -26,8 +26,8 @@ const RULES = [
   { id: "r1", name: "Severe Middle East oil", regions: ["Middle East"], commodities: ["USOIL"] },
 ];
 
-runTest("STATIC_PAGES has 9 entries, each with real keywords, and matches the AI-assist page catalog's URLs", () => {
-  assert.equal(STATIC_PAGES.length, 9);
+runTest("STATIC_PAGES has 8 entries, each with real keywords, and matches the AI-assist page catalog's URLs", () => {
+  assert.equal(STATIC_PAGES.length, 8);
   assert.equal(
     STATIC_PAGES.every((p) => Array.isArray(p.keywords) && p.keywords.length > 0),
     true,
@@ -36,7 +36,7 @@ runTest("STATIC_PAGES has 9 entries, each with real keywords, and matches the AI
   // (see that file's own catalog test) — Change 3's cross-app consistency check.
   assert.deepEqual(
     STATIC_PAGES.map((p) => p.href).sort(),
-    ["/alerts", "/archive", "/backtesting", "/calendar", "/dashboard", "/help", "/map", "/settings", "/watchlist"],
+    ["/alerts", "/archive", "/calendar", "/dashboard", "/help", "/map", "/settings", "/watchlist"],
   );
 });
 
