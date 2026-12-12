@@ -8,6 +8,10 @@
 
 ---
 
+## 2026-12-13 — merge-candidates measurement script added (TASK NODATA-CONF-F1 Part 7, `apps/backend`, `this commit`)
+
+- New read-only `report:merge-candidates` script, diagnosing why title-overlapping signal pairs weren't merged. See `docs/brain/LIVE_TODO.md` for full detail.
+
 ## 2026-12-13 — Bank of England MPC + US PPI calendar rows added (TASK NODATA-CONF-F1 Part 6, both calendar JSON copies, `this commit`)
 
 - 3 BoE MPC Rate Decision rows and 4 US PPI release rows, Dec 2026–Mar 2027, read off bankofengland.co.uk and bls.gov. See `docs/brain/LIVE_TODO.md` for full detail.

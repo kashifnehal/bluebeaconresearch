@@ -2,6 +2,8 @@
 
 > **📍 Doc status — live status banners as of 2026-11-24 (TASK NQW3-FILTER1 complete, Parts 1-10 — see the banner immediately below).**
 
+> ⚠️ NEW 2026-12-13 (TASK NODATA-CONF-F1 Part 7, `apps/backend`, `this commit`) — new read-only measurement script, `report:merge-candidates`, diagnosing why title-overlapping signal pairs weren't merged. Never writes to the database. Full detail: `docs/brain/LIVE_TODO.md`.
+
 > ⚠️ NEW 2026-12-13 (TASK NODATA-CONF-F1 Part 6, both calendar JSON copies, `this commit`) — added 3 Bank of England MPC Rate Decision rows and 4 US PPI release rows, Dec 2026–Mar 2027, read off bankofengland.co.uk and bls.gov. Full detail: `docs/brain/LIVE_TODO.md`.
 
 > ⚠️ NEW 2026-12-13 (TASK NODATA-CONF-F1 Part 5, `apps/web` e2e only, `this commit`) — the `/calendar loads clean` Playwright check was really re-testing the homepage (unready-project redirect). Fixed via `playwright.config.ts`'s `webServer` env (`proxy.ts` untouched) plus a new dedicated test for calendar-only chrome. Full detail: `docs/brain/LIVE_TODO.md`.

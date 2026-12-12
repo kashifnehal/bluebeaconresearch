@@ -4,6 +4,8 @@
 
 Last updated: 2026-11-24 (TASK NQW3-FILTER1 complete, Parts 1-10 — oil direction-label review + exclude-word fix, all new behavior off by default)
 
+> ⚠️ NEW 2026-12-13 (TASK NODATA-CONF-F1 Part 7, `apps/backend`, `this commit`) — new read-only measurement script `report:merge-candidates` (`apps/backend/src/scripts/merge-candidates.ts`): finds signal pairs created within 24h whose titles overlap (word-level Jaccard >= 0.25, `story-threads.ts`'s measure) and scores each against the real merge rules in the order they actually run. Never writes to the database. See `LIVE_TODO.md` for the live `--since 2026-09-15` results.
+
 > ⚠️ NEW 2026-12-13 (TASK NODATA-CONF-F1 Part 6, both calendar JSON copies, `this commit`) — added 7 real calendar rows, 2026-12-13 through 2027-03-31: 3 Bank of England MPC Rate Decisions (bankofengland.co.uk, Dec 17/Feb 4/Mar 18) and 4 US PPI releases (bls.gov, Dec 15/Jan 14/Feb 12/Mar 12). The release-coverage report (2026-12-12) previously couldn't measure either series — no rows existed for them at all. See `LIVE_TODO.md`.
 
 > ⚠️ NEW 2026-12-13 (TASK NODATA-CONF-F1 Part 5, `apps/web` e2e only, `this commit`) — the `/calendar loads clean` Playwright check was really re-testing the homepage: without `PROJECT_READY=true`, `proxy.ts` redirects `/calendar` to `/`, and the generic "loads clean" assertions (no console errors, no 401s) pass equally well against either page. Added `env: { PROJECT_READY: "true" }` to `playwright.config.ts`'s `webServer` (proxy.ts untouched) and a new dedicated test that asserts `[data-testid="calendar-filter-bar"]` — calendar-only chrome, not data-dependent — actually renders. See `LIVE_TODO.md`.

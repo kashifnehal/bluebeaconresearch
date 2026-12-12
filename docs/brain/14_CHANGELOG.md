@@ -10,6 +10,10 @@ This document records historic development milestones, schema evolutions, featur
 
 ## Milestone Evolution & Historical Log
 
+## 2026-12-13 — merge-candidates measurement script added (TASK NODATA-CONF-F1 Part 7, `apps/backend`, `this commit`)
+
+- New `pnpm report:merge-candidates -- --since <date>` (read-only): finds signal pairs created within 24h whose titles overlap (word-level Jaccard >= 0.25) and reports which real merge rule blocks each one. Never writes to the database. See `LIVE_TODO.md` for detail and the live run's results.
+
 ## 2026-12-13 — Bank of England MPC + US PPI calendar rows added (TASK NODATA-CONF-F1 Part 6, both calendar JSON copies, `this commit`)
 
 - 3 Bank of England MPC Rate Decision rows (Dec 17 2026, Feb 4 2027, Mar 18 2027) read off `bankofengland.co.uk/monetary-policy/upcoming-mpc-dates`; 4 US Producer Price Index rows (Dec 15 2026, Jan 14 2027, Feb 12 2027, Mar 12 2027) read off `bls.gov/schedule/news_release/ppi.htm`. Reuses the ECB/BOJ field set (BoE) and CPI field set (PPI). See `LIVE_TODO.md` for detail.
