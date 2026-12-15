@@ -59,3 +59,9 @@ apps/backend/tmp/
 
 # Local probe output (not source)
 .probe-data/
+
+# Ad-hoc root screenshots (not source), added 2026-12-15
+/*.png
+
+# Local handoff reports for the external research session, added 2026-12-15
+chat-handoff/

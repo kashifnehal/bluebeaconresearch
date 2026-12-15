@@ -3,6 +3,16 @@
 Status icons: 🔴 blocking · 🟡 ready · ⚪ not started · 🤔 needs founder decision · ✅ done, verified.
 [founder-led] = founder's own action, no engineering needed.
 
+## ✅ TASK HEALTH-4-CLEANUP Part 1 — repo root clean-up, no app code changes, 2026-12-15, `this commit`
+
+- Deleted 7 unreferenced root files, each confirmed zero-hit via `git grep -n "<name>" -- . ':!pnpm-lock.yaml'`: `backtesting-dropdowns.png`, `backtesting-preset-applied.png`, `settings-data-tab.png`, `watchlist-reload-check.png`, `watchlist-selectall.png`, `watchlist-tall.png`, `fix-imports.mjs`.
+- Moved 10 Stitch mockup HTML files from the repo root into new `docs/design/stitch/`: `stitch_alerts.html`, `stitch_backtesting.html`, `stitch_dashboard.html`, `stitch_landing.html`, `stitch_login.html`, `stitch_map.html`, `stitch_onboarding.html`, `stitch_settings.html`, `stitch_signup.html`, `stitch_watchlist.html`.
+- Checked for stale path references afterward with `git grep -n "stitch_"`: every hit was a reference to the separate, pre-existing `docs/stitch_mobile/` directory (mobile mockup screenshots + a design doc, unrelated to these 10 files beyond the shared "stitch" word). Zero references anywhere to any of the 10 exact moved filenames, so no path text needed updating.
+- Added two lines to root `.gitignore`: `/*.png` and `chat-handoff/` (the latter line already existed separately in `.git/info/exclude`, which is a different, untracked file — both now cover it).
+- `claude/`, `.env.example`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `nixpacks.toml`, and all other config files left untouched.
+- Checked: `pnpm --filter web exec tsc --noEmit` exit 0; `pnpm --filter web test` exit 0 (993 ✔, 0 ✖); real `next build` exit 0; `apps/backend`: `npx tsc --noEmit` exit 0; `npm test` exit 0 (855 ✔, 0 ✖) after copying the untracked local `.env`/`.env.local` into this fresh worktree for the test run only (a new `git worktree add` starts with no untracked files, so the first attempt failed on missing `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` — an environment gap, not a cleanup regression).
+- Repo root after cleanup: `AGENTS.md`, `CLAUDE.md`, `README.md`, `apps/`, `chat-handoff/` (git-ignored, created empty), `claude/`, `docs/`, `infra/`, `nixpacks.toml`, `node_modules/`, `package.json`, `packages/`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `supabase/`, `turbo.json`.
+
 ## ✅ TASK NODATA-CONF-F1 Part 7 — merge-candidates measurement script, read-only, `apps/backend`, 2026-12-13, `this commit`
 
 - Why: one real event ("Trump delays Russia sanctions," 2026-10-17/18) became 8 separate signals; "US military disables cargo vessel in Gulf of Oman blockade attempt" stored with country Iraq, its twin with Oman; two Kyiv-missile-strike signals shared region/country but their summaries shared few words. `signal-merge.ts`'s current rules: exact (case-sensitive) region match, 8h `event_date` window, country-conflict rejection, 0.33 summary Jaccard threshold, 25-candidate cap ordered by `event_date` desc.
